@@ -113,11 +113,11 @@
       to { transform: rotate(360deg); }
     }
 
-    /* 顶部悬浮纯白胶囊标签栏 + 奶蓝色选中态（同款“小本本”） */
+    /* 顶部悬浮纯白胶囊标签栏（5个标签紧凑排一排） */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
       background: var(--surface);
       padding: 4px;
       border-radius: 999px;
@@ -129,13 +129,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      height: 36px;
+      gap: 2px;
+      height: 35px;
       border: none;
       border-radius: 999px;
       background: transparent;
       color: var(--text-secondary);
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.18s ease;
@@ -166,8 +166,13 @@
       box-shadow: 0 3px 10px rgba(110, 181, 147, 0.35);
     }
 
+    .tab-btn.active[data-tab="weibo"] {
+      background: #9B8AD9;
+      box-shadow: 0 3px 10px rgba(155, 138, 217, 0.35);
+    }
+
     .tab-count {
-      font-size: 11px;
+      font-size: 10.5px;
       opacity: 0.75;
     }
 
@@ -189,6 +194,7 @@
     .sheet-card.yellow { border-top-color: #EDD097; }
     .sheet-card.blue { border-top-color: #9CC0F2; }
     .sheet-card.mint { border-top-color: #9DD1B8; }
+    .sheet-card.lavender { border-top-color: #BEB2EA; }
 
     .god-toolbar {
       display: flex;
@@ -686,6 +692,9 @@
       <button class="tab-btn" data-tab="coupon" onclick="switchTab('coupon')">
         <span>刷券</span><span class="tab-count" id="cnt-coupon">0</span>
       </button>
+      <button class="tab-btn" data-tab="weibo" onclick="switchTab('weibo')">
+        <span>微博</span><span class="tab-count" id="cnt-weibo">0</span>
+      </button>
     </nav>
 
     <main id="mainContainer"></main>
@@ -967,8 +976,11 @@
       const urgentActive = sortWithSunk(clean.filter((d) => matchesUrgent(d)));
       const dailyActive = sortWithSunk(clean.filter((d) => d.tab === 'daily' && d.status !== 'gone'));
       const couponActive = sortWithSunk(clean.filter((d) => d.tab === 'coupon' && d.status !== 'gone'));
+      const weiboActive = sortWithSunk(
+        clean.filter((d) => (d.source_type === 'weibo' || d.source_name === '小汤圆' || d.source_name === '小屁屁') && d.status !== 'gone')
+      );
 
-      return { godActive, godGone, urgentActive, dailyActive, couponActive };
+      return { godActive, godGone, urgentActive, dailyActive, couponActive, weiboActive };
     }
 
     function switchTab(tab) {
@@ -1032,6 +1044,7 @@
       document.getElementById('cnt-urgent').textContent = buckets.urgentActive.length;
       document.getElementById('cnt-daily').textContent = buckets.dailyActive.length;
       document.getElementById('cnt-coupon').textContent = buckets.couponActive.length;
+      document.getElementById('cnt-weibo').textContent = buckets.weiboActive.length;
 
       const container = document.getElementById('mainContainer');
       let html = '';
@@ -1143,6 +1156,18 @@
                 buckets.couponActive.length
                   ? buckets.couponActive.map((d) => renderRow(d)).join('')
                   : '<div class="empty-state">暂时没有刷券类好价</div>'
+              }
+            </div>
+          </section>
+        `;
+      } else if (state.activeTab === 'weibo') {
+        html += `
+          <section class="sheet-card lavender">
+            <div class="deal-list">
+              ${
+                buckets.weiboActive.length
+                  ? buckets.weiboActive.map((d) => renderRow(d)).join('')
+                  : '<div class="empty-state">暂时没有微博博主的新好价</div>'
               }
             </div>
           </section>
