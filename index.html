@@ -915,12 +915,29 @@
       return state.blacklist.some((w) => hay.includes(w.toLowerCase()));
     }
 
+    // 智能品类扩展与防误伤词表（比如搜“牛奶”自动识别鲜奶/悦鲜活，且绝不把“牛奶绒四件套”当牛奶！）
+    const URGENT_SYNONYMS = {
+      '牛奶': { include: ['牛奶', '纯牛奶', '鲜奶', '悦鲜活', '特仑苏', '金典', '每日鲜语', '认养一头牛', '鲜牛奶'], exclude: ['牛奶绒', '牛奶糖', '牛奶沐浴', '牛奶皂', '牛奶巧克力'] },
+      '冲锋衣': { include: ['冲锋衣', '三合一', '抓绒', '硬壳', '防风外套'], exclude: [] },
+      '纸巾': { include: ['纸巾', '抽纸', '卷纸', '手帕纸', '维达', '清风', '心相印', '得宝'], exclude: [] },
+      '猫粮': { include: ['猫粮', '猫罐头', '猫条', '冻干'], exclude: [] },
+    };
+
     function matchesUrgent(deal) {
       if (!state.urgentList.length || deal.status === 'gone') return false;
-      const hay = `${deal.name} ${deal.category} ${(deal.keywords || []).join(' ')}`.toLowerCase();
+      const nameLower = (deal.name || '').toLowerCase();
+      const catKwLower = `${deal.category || ''} ${(deal.keywords || []).join(' ')}`.toLowerCase();
+      const fullHay = `${nameLower} ${catKwLower}`;
+
       return state.urgentList.some((item) => {
         const kw = item.trim().toLowerCase();
-        return kw && hay.includes(kw);
+        if (!kw) return false;
+        const rule = URGENT_SYNONYMS[kw];
+        if (rule) {
+          if (rule.exclude.some((ex) => fullHay.includes(ex))) return false;
+          return rule.include.some((inc) => fullHay.includes(inc));
+        }
+        return fullHay.includes(kw);
       });
     }
 
@@ -965,13 +982,18 @@
 
     function renderRow(deal, options = {}) {
       const isSunk = state.sunkIds.includes(deal.id);
-      const priceText = deal.total_price ? escapeHtml(deal.total_price) : '--';
+      const rawPrice = String(deal.total_price || '').replace(/[rR元¥￥\s]/g, '');
+      const priceText = rawPrice ? escapeHtml(rawPrice) : '--';
       const subParts = [deal.quantity_desc, deal.unit_price_desc].filter(Boolean);
       const priceSub = subParts.join(' · ');
 
       const metaParts = [];
       if (deal.source_name) metaParts.push(escapeHtml(deal.source_name));
-      if (deal.is_group_buy) metaParts.push('拼单');
+      if (deal.is_group_buy) {
+        metaParts.push('拼单');
+      } else if (deal.tab === 'coupon' || deal.is_coupon) {
+        metaParts.push('刷券');
+      }
       if (deal.is_multi_channel) metaParts.push('多渠道');
       if (deal.discount_note && /\d+%/.test(deal.discount_note)) {
         metaParts.push(escapeHtml(deal.discount_note.replace(/^比常价/, '')));
