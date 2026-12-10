@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FCE7EE"/>
+      <stop offset="55%" stop-color="#FBEFE6"/>
+      <stop offset="100%" stop-color="#EBF3FC"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#C98A9E" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <!-- 柔和马卡龙粉蓝渐变圆角底（跟日历待办/小本本一家人） -->
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+
+  <!-- 角落装饰小星星和泡泡 -->
+  <circle cx="104" cy="112" r="14" fill="#FFFFFF" fill-opacity="0.7"/>
+  <circle cx="412" cy="128" r="10" fill="#F2B5C4" fill-opacity="0.65"/>
+  <circle cx="404" cy="396" r="12" fill="#A9C8F2" fill-opacity="0.6"/>
+
+  <!-- 可爱圆润小手提袋主体 -->
+  <g filter="url(#softShadow)">
+    <!-- 提手 -->
+    <path d="M188 188 C188 118, 324 118, 324 188" fill="none" stroke="#E08FA3" stroke-width="24" stroke-linecap="round"/>
+    <!-- 白色圆润袋身 -->
+    <rect x="116" y="176" width="280" height="232" rx="54" fill="#FFFFFF"/>
+    <!-- 袋口柔和豆沙粉镶边 -->
+    <path d="M170 176 H342 C372 176 396 200 396 230 V232 H116 V230 C116 200 140 176 170 176 Z" fill="#F8DCE4"/>
+    <!-- 两个可爱圆扣 -->
+    <circle cx="188" cy="204" r="10" fill="#FFFFFF"/>
+    <circle cx="324" cy="204" r="10" fill="#FFFFFF"/>
+  </g>
+
+  <!-- 萌萌小表情（豆豆眼 + 粉腮红 + 微笑） -->
+  <circle cx="212" cy="306" r="11" fill="#4A5568"/>
+  <circle cx="208" cy="302" r="3.5" fill="#FFFFFF"/>
+  <circle cx="300" cy="306" r="11" fill="#4A5568"/>
+  <circle cx="296" cy="302" r="3.5" fill="#FFFFFF"/>
+  <!-- 粉嫩腮红 -->
+  <ellipse cx="182" cy="324" rx="18" ry="10" fill="#F7B3C2" fill-opacity="0.72"/>
+  <ellipse cx="330" cy="324" rx="18" ry="10" fill="#F7B3C2" fill-opacity="0.72"/>
+  <!-- 乖巧小微笑 -->
+  <path d="M242 318 Q256 334 270 318" fill="none" stroke="#4A5568" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- 右上角一颗暖杏色小星星 -->
+  <path d="M368 136 L374 152 L390 158 L374 164 L368 180 L362 164 L346 158 L362 152 Z" fill="#F2C272"/>
+</svg>

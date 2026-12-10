@@ -1,0 +1,18 @@
+{
+  "name": "买买小袋",
+  "short_name": "买买小袋",
+  "description": "零打扰、纯静默的个人大羊毛与日常好价筛选看板",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F1F6FB",
+  "theme_color": "#F1F6FB",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

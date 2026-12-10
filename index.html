@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F1F6FB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="买买小袋" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>买买小袋</title>
+  <style>
+    :root {
+      --bg: #F1F6FB;
+      --surface: #FFFFFF;
+      --text-primary: #2D3748;
+      --text-secondary: #687787;
+      --text-muted: #9AA6B2;
+      --rose: #D47488;
+      --rose-deep: #C45D73;
+      --rose-bg: #FDF0F3;
+      --blue: #6D9EEB;
+      --blue-deep: #4A739C;
+      --blue-bg: #EEF5FC;
+      --yellow-text: #8B6524;
+      --yellow-bg: #FFF7E5;
+      --mint-text: #3B7A5E;
+      --mint-bg: #EAF6F0;
+      --line: #F0F4F8;
+      --shadow: 0 4px 16px rgba(95, 132, 174, 0.08);
+      --radius-card: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 448px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 14px calc(36px + env(safe-area-inset-bottom));
+    }
+
+    /* 顶部清爽无框头栏：豆沙粉标题 + 小白胶囊按钮（跟“小本本 / 日历待办”同款风格） */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 0 2px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--rose);
+      letter-spacing: 0.5px;
+      line-height: 1.2;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(109, 158, 235, 0.14);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(95, 132, 174, 0.06);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+      background: var(--blue-bg);
+    }
+
+    .pill-btn.spinning .spin-icon {
+      display: inline-block;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* 顶部悬浮纯白胶囊标签栏 + 奶蓝色选中态（同款“小本本”） */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 36px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .tab-btn.active[data-tab="god"] {
+      background: #DC8496;
+      box-shadow: 0 3px 10px rgba(220, 132, 150, 0.35);
+    }
+
+    .tab-btn.active[data-tab="urgent"] {
+      background: #E2B366;
+      box-shadow: 0 3px 10px rgba(226, 179, 102, 0.35);
+    }
+
+    .tab-btn.active[data-tab="daily"] {
+      background: #6D9EEB;
+      box-shadow: 0 3px 10px rgba(109, 158, 235, 0.35);
+    }
+
+    .tab-btn.active[data-tab="coupon"] {
+      background: #6EB593;
+      box-shadow: 0 3px 10px rgba(110, 181, 147, 0.35);
+    }
+
+    .tab-count {
+      font-size: 11px;
+      opacity: 0.75;
+    }
+
+    .tab-btn.active .tab-count {
+      opacity: 0.95;
+    }
+
+    /* 白色圆角大卡片 + 同款“健康页”顶部极细柔和彩边，去掉多余解释行！ */
+    .sheet-card {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 12px;
+      border-top: 4px solid #6D9EEB;
+    }
+
+    .sheet-card.rose { border-top-color: #E8A6B4; }
+    .sheet-card.yellow { border-top-color: #EDD097; }
+    .sheet-card.blue { border-top-color: #9CC0F2; }
+    .sheet-card.mint { border-top-color: #9DD1B8; }
+
+    .god-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin: -4px 2px 8px;
+    }
+
+    .mini-switch {
+      border: 1px solid rgba(220, 132, 150, 0.22);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(95, 132, 174, 0.06);
+    }
+
+    .mini-switch.on {
+      background: #DC8496;
+      border-color: #DC8496;
+      color: #FFFFFF;
+    }
+
+    /* 卡片内输入区（急买 / 搜索） */
+    .card-input-area {
+      padding: 12px 14px 4px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .text-input {
+      flex: 1;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid #E4ECF5;
+      background: #FAFBFD;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--blue);
+      background: #FFFFFF;
+    }
+
+    .primary-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-bottom: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--blue-bg);
+      color: var(--blue-deep);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .chip button {
+      border: none;
+      background: none;
+      color: var(--blue-deep);
+      opacity: 0.6;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    /* 商品条目列表：保持你满意的紧凑高度、字体与统一克制小字！ */
+    .deal-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .deal-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 10px 10px 14px;
+      border-top: 1px solid var(--line);
+      transition: background 0.12s ease;
+    }
+
+    .deal-row:first-child {
+      border-top: none;
+    }
+
+    .deal-row:active {
+      background: #F8FBFE;
+    }
+
+    .deal-row.sunk {
+      opacity: 0.45;
+    }
+
+    .deal-link {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .deal-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .deal-name {
+      font-size: 14.5px;
+      font-weight: 400;
+      line-height: 1.35;
+      letter-spacing: 0.2px;
+      color: #3A4654;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deal-meta {
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .price-block {
+      flex-shrink: 0;
+      text-align: right;
+    }
+
+    .price-main {
+      display: inline-flex;
+      align-items: baseline;
+      color: var(--rose-deep);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .price-yen {
+      font-size: 11px;
+      margin-right: 1px;
+    }
+
+    .price-num {
+      font-size: 16.5px;
+      letter-spacing: -0.3px;
+    }
+
+    .price-sub {
+      margin-top: 2px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .card-right-ops {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .bought-mini-btn {
+      border: none;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+
+    .more-btn {
+      width: 22px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: #C4CDD7;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 底部折叠条（同款“已完成 6 项”） */
+    .fold-strip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border: none;
+      border-top: 1px solid var(--line);
+      background: #F7F9FC;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .fold-body .deal-row {
+      opacity: 0.62;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* 底部弹窗 & 设置抽屉 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(45, 55, 72, 0.35);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-mask.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 448px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+      animation: slideUp 0.18s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-close {
+      border: none;
+      background: var(--bg);
+      color: var(--text-secondary);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .sheet-action {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .sheet-section {
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sheet-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .sheet-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text-primary);
+    }
+
+    .sheet-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 9px;
+      line-height: 1.55;
+    }
+
+    .baseline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(28px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(18px);
+      background: rgba(45, 55, 72, 0.92);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 个人访问小密码锁（同款奶冰蓝风格，自己手机输一次永久记住） */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lock-screen.hidden {
+      display: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 310px;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 28px 22px 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .lock-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--rose);
+      margin: 0 0 6px;
+    }
+
+    .lock-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .lock-input {
+      width: 100%;
+      height: 44px;
+      text-align: center;
+      letter-spacing: 8px;
+      font-size: 20px;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 1px solid #E4ECF5;
+      background: #FAFBFD;
+      color: var(--text-primary);
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .lock-input:focus {
+      border-color: var(--blue);
+      background: #FFFFFF;
+    }
+
+    .lock-btn {
+      width: 100%;
+      height: 42px;
+      border: none;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lock-err {
+      min-height: 18px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--rose-deep);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 访问密码锁 -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <h2 class="lock-title">私人看板</h2>
+      <div class="lock-sub">首次使用请输入密码，本设备会自动记住</div>
+      <input class="lock-input" id="lockInput" type="password" inputmode="numeric" maxlength="8" onkeydown="if(event.key==='Enter')unlockApp()" />
+      <button class="lock-btn" onclick="unlockApp()">进入</button>
+      <div class="lock-err" id="lockErr"></div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <h1>买买小袋</h1>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn" id="refreshBtn" onclick="handleRefresh()">
+          <span class="spin-icon">↻</span>
+          <span id="refreshLabel">刷新</span>
+        </button>
+        <button class="pill-btn" onclick="openSettings()">设置</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="god" onclick="switchTab('god')">
+        <span>神价</span><span class="tab-count" id="cnt-god">0</span>
+      </button>
+      <button class="tab-btn" data-tab="urgent" onclick="switchTab('urgent')">
+        <span>急买</span><span class="tab-count" id="cnt-urgent">0</span>
+      </button>
+      <button class="tab-btn" data-tab="daily" onclick="switchTab('daily')">
+        <span>日常</span><span class="tab-count" id="cnt-daily">0</span>
+      </button>
+      <button class="tab-btn" data-tab="coupon" onclick="switchTab('coupon')">
+        <span>刷券</span><span class="tab-count" id="cnt-coupon">0</span>
+      </button>
+    </nav>
+
+    <main id="mainContainer"></main>
+
+    <div class="footer-note" id="footerNote">
+      可「添加到主屏幕」当 APP 用 · <span id="updateTime">本地预览</span>
+    </div>
+  </div>
+
+  <!-- 卡片隐蔽操作菜单 -->
+  <div class="modal-mask" id="actionMask" onclick="closeActionMenu(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-title">
+        <span id="actionDealName">商品操作</span>
+        <button class="sheet-close" onclick="closeActionMenu()">×</button>
+      </div>
+      <button class="sheet-action" onclick="markBoughtFromMenu()">✓ 我已买到（记下本次价格）</button>
+      <button class="sheet-action" id="actionSinkBtn" onclick="toggleSinkFromMenu()">↓ 不感兴趣 · 沉到底部</button>
+    </div>
+  </div>
+
+  <!-- 设置抽屉 -->
+  <div class="modal-mask" id="settingsMask" onclick="closeSettings(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-title">
+        <span>设置</span>
+        <button class="sheet-close" onclick="closeSettings()">×</button>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-label">避坑黑名单</div>
+        <div class="sheet-desc">
+          <strong>后台已自动为你永久屏蔽：</strong>母婴、临期食品、汽车用品、白酒茶叶、游戏充值、贵价数码、1元以下小羊毛、互助助力、出闲置、假外卖券。<br/>
+          下面只是预留给你以后临时想多屏蔽某个特定品牌时用的，平时不用填。
+        </div>
+        <div class="input-row">
+          <input class="text-input" id="blacklistInput" placeholder="例如：某品牌..." />
+          <button class="primary-btn" onclick="addBlacklist()">加</button>
+        </div>
+        <div class="chips-wrap" id="blacklistChips"></div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-label">手机“立即刷新”授权（只填一次，永久生效）</div>
+        <div class="sheet-desc">
+          填好一次就自动保存在你手机里，以后每次点顶部“刷新”都会立刻唤醒云端抓最新帖子（约等 45 秒），不用重复填。
+        </div>
+        <div class="input-row">
+          <input class="text-input" id="ghRepoInput" placeholder="仓库名，如 zhangsan/yangmao-radar" />
+        </div>
+        <div class="input-row">
+          <input class="text-input" id="ghTokenInput" type="password" placeholder="GitHub Token (ghp_...)" />
+          <button class="primary-btn" onclick="saveGithubConfig()">保存</button>
+        </div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-label">已买到的好价记录</div>
+        <div id="boughtList"></div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-label">组内常见优惠价记忆本（每日自动更新）</div>
+        <div class="sheet-desc">后台每天自动盘点 4 个渠道里常出现的商品价格，用来衡量“是不是真神价”。</div>
+        <div id="baselineList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 个人访问密码（可随时让我改成你想要的任何数字）
+    const APP_PASSCODE = '6742';
+
+    const STORAGE_KEYS = {
+      unlocked: 'ym_unlocked_v1',
+      urgent: 'ym_urgent_list_v1',
+      blacklist: 'ym_blacklist_v1',
+      sunk: 'ym_sunk_ids_v1',
+      bought: 'ym_bought_log_v1',
+      ghRepo: 'ym_gh_repo_v1',
+      ghToken: 'ym_gh_token_v1',
+      hideGroupBuyInGod: 'ym_hide_gb_god_v1',
+    };
+
+    const state = {
+      activeTab: 'god',
+      deals: [],
+      updatedAt: '',
+      baseline: { items: {} },
+      urgentList: loadLS(STORAGE_KEYS.urgent, ['牛奶', '冲锋衣']),
+      blacklist: loadLS(STORAGE_KEYS.blacklist, []),
+      sunkIds: loadLS(STORAGE_KEYS.sunk, []),
+      boughtLog: loadLS(STORAGE_KEYS.bought, []),
+      hideGroupBuyInGod: loadLS(STORAGE_KEYS.hideGroupBuyInGod, false),
+      dailySearch: '',
+      goneFoldOpen: false,
+      menuDealId: null,
+    };
+
+    function loadLS(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveLS(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatRelativeTime(isoStr) {
+      if (!isoStr) return '本地预览';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return '刚刚更新';
+      const diffMin = Math.max(0, Math.floor((Date.now() - d.getTime()) / 60000));
+      if (diffMin < 1) return '刚刚更新';
+      if (diffMin < 60) return `${diffMin}分钟前更新`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}小时前更新`;
+      return `${Math.floor(diffHr / 24)}天前更新`;
+    }
+
+    const LOCAL_PREVIEW_DEALS = [
+      { id: 'demo_1', raw_id: 'demo_1', name: '维达超韧抽纸 3层100抽', total_price: '16.8', quantity_desc: '24包', unit_price_desc: '0.70元/包', discount_note: '比常价省30%', tab: 'god', is_group_buy: false, is_multi_channel: true, status: 'active', category: '抽纸', keywords: ['抽纸', '纸巾', '维达'], source_name: '买组', url: 'https://www.douban.com/group/698716/', active_time: '2026-12-10T14:55:00+08:00', is_demo: true },
+      { id: 'demo_2', raw_id: 'demo_2', name: '雅诗兰黛 DW 持妆粉底液 30ml', total_price: '178', quantity_desc: '1瓶', unit_price_desc: '', discount_note: '大牌史低', tab: 'god', is_group_buy: true, is_multi_channel: false, status: 'active', category: '护肤美妆', keywords: ['雅诗兰黛', '粉底液'], source_name: '拼组', url: 'https://www.douban.com/group/536786/', active_time: '2026-12-10T14:40:00+08:00', is_demo: true },
+      { id: 'demo_3', raw_id: 'demo_3', name: '骆驼三合一防水防风冲锋衣', total_price: '269', quantity_desc: '1件', unit_price_desc: '', discount_note: '近期好价', tab: 'daily', is_group_buy: false, is_multi_channel: false, status: 'active', category: '鞋服', keywords: ['冲锋衣', '外套', '骆驼'], source_name: '小汤圆', url: 'https://weibo.com/', active_time: '2026-12-10T14:20:00+08:00', is_demo: true },
+      { id: 'demo_4', raw_id: 'demo_4', name: '特仑苏有机纯牛奶 250ml', total_price: '36.9', quantity_desc: '16盒', unit_price_desc: '2.3元/盒', discount_note: '日常好价', tab: 'daily', is_group_buy: false, is_multi_channel: false, status: 'active', category: '纯牛奶', keywords: ['牛奶', '纯牛奶', '特仑苏'], source_name: '买组', url: 'https://www.douban.com/group/698716/', active_time: '2026-12-10T14:05:00+08:00', is_demo: true },
+      { id: 'demo_5', raw_id: 'demo_5', name: '真心黄桃罐头 425g', total_price: '16', quantity_desc: '2罐', unit_price_desc: '8元/罐', discount_note: '少见尝鲜价', tab: 'daily', is_group_buy: false, is_multi_channel: false, status: 'active', category: '水果罐头', keywords: ['黄桃罐头', '罐头', '零食'], source_name: '买组', url: 'https://www.douban.com/group/698716/', active_time: '2026-12-10T13:30:00+08:00', is_demo: true },
+      { id: 'demo_6', raw_id: 'demo_6', name: '蓝月亮深层洁净洗衣液（需抖音刷券）', total_price: '19.9', quantity_desc: '6斤', unit_price_desc: '3.3元/斤', discount_note: '抖音刷券', tab: 'coupon', is_group_buy: false, is_multi_channel: false, status: 'active', category: '洗衣液', keywords: ['洗衣液', '抖音'], source_name: '小屁屁', url: 'https://weibo.com/', active_time: '2026-12-10T12:50:00+08:00', is_demo: true },
+      { id: 'demo_7', raw_id: 'demo_7', name: '某品牌全自动和面机 5L', total_price: '119', quantity_desc: '1台', unit_price_desc: '', discount_note: '史低漏洞', tab: 'god', is_group_buy: false, is_multi_channel: false, status: 'gone', category: '小家电', keywords: ['和面机', '小家电'], source_name: '买组', url: 'https://www.douban.com/group/698716/', active_time: '2026-12-10T11:10:00+08:00', is_demo: true }
+    ];
+
+    async function loadData(silent = false) {
+      const ts = Date.now();
+      try {
+        const [dealsResp, baseResp] = await Promise.all([
+          fetch(`./data/deals.json?t=${ts}`, { cache: 'no-store' }),
+          fetch(`./data/price_baseline.json?t=${ts}`, { cache: 'no-store' }).catch(() => null),
+        ]);
+        if (dealsResp.ok) {
+          const data = await dealsResp.json();
+          state.deals = data.deals || [];
+          state.updatedAt = data.updated_at || '';
+        }
+        if (baseResp && baseResp.ok) {
+          state.baseline = await baseResp.json();
+        }
+        document.getElementById('updateTime').textContent = formatRelativeTime(state.updatedAt);
+        renderAll();
+        if (!silent) showToast('已加载最新好价');
+      } catch (e) {
+        state.deals = LOCAL_PREVIEW_DEALS;
+        state.updatedAt = '';
+        document.getElementById('updateTime').textContent = '本地预览';
+        renderAll();
+      }
+    }
+
+    async function handleRefresh() {
+      const btn = document.getElementById('refreshBtn');
+      const label = document.getElementById('refreshLabel');
+      const repo = (loadLS(STORAGE_KEYS.ghRepo, '') || '').trim();
+      const token = (loadLS(STORAGE_KEYS.ghToken, '') || '').trim();
+
+      btn.classList.add('spinning');
+
+      if (repo && token) {
+        try {
+          label.textContent = '抓取中';
+          const resp = await fetch(
+            `https://api.github.com/repos/${repo}/actions/workflows/crawl.yml/dispatches`,
+            {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${token}`,
+                Accept: 'application/vnd.github+json',
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ ref: 'main' }),
+            }
+          );
+          if (resp.status === 204) {
+            showToast('已唤醒云端机器人，约 45 秒后自动刷新');
+            setTimeout(async () => {
+              await loadData(true);
+              btn.classList.remove('spinning');
+              label.textContent = '刷新';
+              showToast('最新好价已同步');
+            }, 45000);
+            return;
+          } else {
+            showToast('云端唤醒失败，已先拉取当前数据');
+          }
+        } catch {
+          showToast('网络异常，已先拉取当前数据');
+        }
+      }
+
+      await loadData(false);
+      btn.classList.remove('spinning');
+      label.textContent = '刷新';
+    }
+
+    function isBlacklisted(deal) {
+      if (!state.blacklist.length) return false;
+      const hay = `${deal.name} ${deal.category} ${(deal.keywords || []).join(' ')}`.toLowerCase();
+      return state.blacklist.some((w) => hay.includes(w.toLowerCase()));
+    }
+
+    function matchesUrgent(deal) {
+      if (!state.urgentList.length || deal.status === 'gone') return false;
+      const hay = `${deal.name} ${deal.category} ${(deal.keywords || []).join(' ')}`.toLowerCase();
+      return state.urgentList.some((item) => {
+        const kw = item.trim().toLowerCase();
+        return kw && hay.includes(kw);
+      });
+    }
+
+    function sortWithSunk(list) {
+      const normal = [];
+      const sunk = [];
+      for (const d of list) {
+        if (state.sunkIds.includes(d.id)) sunk.push(d);
+        else normal.push(d);
+      }
+      normal.sort((a, b) => {
+        if (!!b.is_multi_channel !== !!a.is_multi_channel) {
+          return b.is_multi_channel ? 1 : -1;
+        }
+        return (b.active_time || '').localeCompare(a.active_time || '');
+      });
+      return [...normal, ...sunk];
+    }
+
+    function getFilteredBuckets() {
+      const clean = state.deals.filter((d) => !isBlacklisted(d));
+
+      const godAll = clean.filter((d) => d.tab === 'god');
+      const godActive = sortWithSunk(godAll.filter((d) => d.status !== 'gone'));
+      const godGone = godAll.filter((d) => d.status === 'gone');
+
+      const urgentActive = sortWithSunk(clean.filter((d) => matchesUrgent(d)));
+      const dailyActive = sortWithSunk(clean.filter((d) => d.tab === 'daily' && d.status !== 'gone'));
+      const couponActive = sortWithSunk(clean.filter((d) => d.tab === 'coupon' && d.status !== 'gone'));
+
+      return { godActive, godGone, urgentActive, dailyActive, couponActive };
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderRow(deal, options = {}) {
+      const isSunk = state.sunkIds.includes(deal.id);
+      const priceText = deal.total_price ? escapeHtml(deal.total_price) : '--';
+      const subParts = [deal.quantity_desc, deal.unit_price_desc].filter(Boolean);
+      const priceSub = subParts.join(' · ');
+
+      const metaParts = [];
+      if (deal.source_name) metaParts.push(escapeHtml(deal.source_name));
+      if (deal.is_group_buy) metaParts.push('拼单');
+      if (deal.is_multi_channel) metaParts.push('多渠道');
+      if (deal.discount_note && /\d+%/.test(deal.discount_note)) {
+        metaParts.push(escapeHtml(deal.discount_note.replace(/^比常价/, '')));
+      }
+
+      const boughtBtnHtml = options.showQuickBought
+        ? `<button class="bought-mini-btn" onclick="quickMarkBought('${escapeHtml(deal.id)}')">买到了</button>`
+        : '';
+
+      return `
+        <div class="deal-row ${isSunk ? 'sunk' : ''}">
+          <a class="deal-link" href="${escapeHtml(deal.url)}" target="_blank" rel="noopener noreferrer">
+            <div class="deal-left">
+              <div class="deal-name">${escapeHtml(deal.name)}</div>
+              <div class="deal-meta">${metaParts.join(' · ')}</div>
+            </div>
+            <div class="price-block">
+              <div class="price-main">
+                <span class="price-yen">¥</span><span class="price-num">${priceText}</span>
+              </div>
+              ${priceSub ? `<div class="price-sub">${escapeHtml(priceSub)}</div>` : ''}
+            </div>
+          </a>
+          <div class="card-right-ops">
+            ${boughtBtnHtml}
+            <button class="more-btn" aria-label="更多操作" onclick="openActionMenu('${escapeHtml(deal.id)}')">···</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const buckets = getFilteredBuckets();
+
+      document.getElementById('cnt-god').textContent = buckets.godActive.length;
+      document.getElementById('cnt-urgent').textContent = buckets.urgentActive.length;
+      document.getElementById('cnt-daily').textContent = buckets.dailyActive.length;
+      document.getElementById('cnt-coupon').textContent = buckets.couponActive.length;
+
+      const container = document.getElementById('mainContainer');
+      let html = '';
+
+      if (state.activeTab === 'god') {
+        const gbCount = buckets.godActive.filter((d) => d.is_group_buy).length;
+        const shown = state.hideGroupBuyInGod
+          ? buckets.godActive.filter((d) => !d.is_group_buy)
+          : buckets.godActive;
+
+        if (gbCount > 0) {
+          html += `
+            <div class="god-toolbar">
+              <button class="mini-switch ${state.hideGroupBuyInGod ? 'on' : ''}" onclick="toggleHideGroupBuy()">
+                ${state.hideGroupBuyInGod ? '显示拼单' : '隐藏拼单'}
+              </button>
+            </div>
+          `;
+        }
+
+        html += `
+          <section class="sheet-card rose">
+            <div class="deal-list">
+              ${
+                shown.length
+                  ? shown.map((d) => renderRow(d)).join('')
+                  : '<div class="empty-state">最近还没有刷出破天荒的神价<br/>可以切去「日常」逛逛</div>'
+              }
+            </div>
+            ${
+              buckets.godGone.length
+                ? `
+                  <button class="fold-strip" onclick="toggleGoneFold()">
+                    <span>${state.goneFoldOpen ? '▴' : '▾'} 已车走的神价</span>
+                    <span>${buckets.godGone.length} 条</span>
+                  </button>
+                  ${
+                    state.goneFoldOpen
+                      ? `<div class="fold-body">${buckets.godGone.map((d) => renderRow(d)).join('')}</div>`
+                      : ''
+                  }
+                `
+                : ''
+            }
+          </section>
+        `;
+      } else if (state.activeTab === 'urgent') {
+        html += `
+          <section class="sheet-card yellow">
+            <div class="card-input-area">
+              <div class="input-row">
+                <input class="text-input" id="urgentInput" aria-label="添加急买商品" onkeydown="if(event.key==='Enter')addUrgent()" />
+                <button class="primary-btn" onclick="addUrgent()">加</button>
+              </div>
+              <div class="chips-wrap">
+                ${
+                  state.urgentList.length
+                    ? state.urgentList
+                        .map(
+                          (item) =>
+                            `<span class="chip">${escapeHtml(item)}<button onclick="removeUrgent('${escapeHtml(item)}')">×</button></span>`
+                        )
+                        .join('')
+                    : '<span style="font-size:12px;color:var(--text-muted)">上面添加 1~3 样近期急着买的东西</span>'
+                }
+              </div>
+            </div>
+            <div class="deal-list">
+              ${
+                buckets.urgentActive.length
+                  ? buckets.urgentActive.map((d) => renderRow(d, { showQuickBought: true })).join('')
+                  : '<div class="empty-state">暂时没刷到你急买的商品</div>'
+              }
+            </div>
+          </section>
+        `;
+      } else if (state.activeTab === 'daily') {
+        const q = state.dailySearch.trim().toLowerCase();
+        const shown = q
+          ? buckets.dailyActive.filter((d) =>
+              `${d.name} ${d.category} ${(d.keywords || []).join(' ')} ${d.source_name}`
+                .toLowerCase()
+                .includes(q)
+            )
+          : buckets.dailyActive;
+
+        html += `
+          <section class="sheet-card blue">
+            <div class="card-input-area">
+              <div class="input-row">
+                <input class="text-input" id="dailySearchInput" aria-label="搜索日常好价" value="${escapeHtml(state.dailySearch)}" oninput="onDailySearch(this.value)" />
+                ${q ? '<button class="primary-btn" onclick="onDailySearch(\'\')">清除</button>' : ''}
+              </div>
+            </div>
+            <div class="deal-list">
+              ${
+                shown.length
+                  ? shown.map((d) => renderRow(d)).join('')
+                  : `<div class="empty-state">${q ? '没有搜到相关好价' : '暂时还没有日常好价'}</div>`
+              }
+            </div>
+          </section>
+        `;
+      } else if (state.activeTab === 'coupon') {
+        html += `
+          <section class="sheet-card mint">
+            <div class="deal-list">
+              ${
+                buckets.couponActive.length
+                  ? buckets.couponActive.map((d) => renderRow(d)).join('')
+                  : '<div class="empty-state">暂时没有刷券类好价</div>'
+              }
+            </div>
+          </section>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function toggleHideGroupBuy() {
+      state.hideGroupBuyInGod = !state.hideGroupBuyInGod;
+      saveLS(STORAGE_KEYS.hideGroupBuyInGod, state.hideGroupBuyInGod);
+      renderAll();
+    }
+
+    function toggleGoneFold() {
+      state.goneFoldOpen = !state.goneFoldOpen;
+      renderAll();
+    }
+
+    function onDailySearch(val) {
+      state.dailySearch = val;
+      renderAll();
+      const input = document.getElementById('dailySearchInput');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(val.length, val.length);
+      }
+    }
+
+    function addUrgent() {
+      const input = document.getElementById('urgentInput');
+      const val = (input.value || '').trim();
+      if (!val) return;
+      if (!state.urgentList.includes(val)) {
+        state.urgentList.unshift(val);
+        saveLS(STORAGE_KEYS.urgent, state.urgentList);
+      }
+      input.value = '';
+      renderAll();
+      showToast(`已加入急买：${val}`);
+    }
+
+    function removeUrgent(val) {
+      state.urgentList = state.urgentList.filter((x) => x !== val);
+      saveLS(STORAGE_KEYS.urgent, state.urgentList);
+      renderAll();
+    }
+
+    function openActionMenu(dealId) {
+      const deal = state.deals.find((d) => d.id === dealId);
+      if (!deal) return;
+      state.menuDealId = dealId;
+      document.getElementById('actionDealName').textContent = deal.name;
+      const isSunk = state.sunkIds.includes(dealId);
+      document.getElementById('actionSinkBtn').textContent = isSunk
+        ? '↑ 取消沉底（恢复正常位置）'
+        : '↓ 不感兴趣 · 沉到底部';
+      document.getElementById('actionMask').classList.add('open');
+    }
+
+    function closeActionMenu() {
+      document.getElementById('actionMask').classList.remove('open');
+      state.menuDealId = null;
+    }
+
+    function toggleSinkFromMenu() {
+      const id = state.menuDealId;
+      if (!id) return;
+      if (state.sunkIds.includes(id)) {
+        state.sunkIds = state.sunkIds.filter((x) => x !== id);
+        showToast('已恢复正常显示');
+      } else {
+        state.sunkIds.push(id);
+        showToast('已沉到底部');
+      }
+      saveLS(STORAGE_KEYS.sunk, state.sunkIds);
+      closeActionMenu();
+      renderAll();
+    }
+
+    function recordBought(deal) {
+      const dateStr = new Date().toLocaleDateString('zh-CN');
+      state.boughtLog.unshift({
+        name: deal.name,
+        price: deal.total_price ? `¥${deal.total_price}` : '',
+        date: dateStr,
+      });
+      state.boughtLog = state.boughtLog.slice(0, 30);
+      saveLS(STORAGE_KEYS.bought, state.boughtLog);
+
+      const hay = `${deal.name} ${deal.category} ${(deal.keywords || []).join(' ')}`.toLowerCase();
+      const before = state.urgentList.length;
+      state.urgentList = state.urgentList.filter((w) => !hay.includes(w.toLowerCase()));
+      if (state.urgentList.length !== before) {
+        saveLS(STORAGE_KEYS.urgent, state.urgentList);
+        showToast('已记下价格，并从急买中清掉啦 ✓');
+      } else {
+        showToast('已记下买到的好价 ✓');
+      }
+      renderAll();
+    }
+
+    function quickMarkBought(dealId) {
+      const deal = state.deals.find((d) => d.id === dealId);
+      if (deal) recordBought(deal);
+    }
+
+    function markBoughtFromMenu() {
+      const deal = state.deals.find((d) => d.id === state.menuDealId);
+      closeActionMenu();
+      if (deal) recordBought(deal);
+    }
+
+    function openSettings() {
+      document.getElementById('ghRepoInput').value = loadLS(STORAGE_KEYS.ghRepo, '');
+      document.getElementById('ghTokenInput').value = loadLS(STORAGE_KEYS.ghToken, '');
+      renderSettingsLists();
+      document.getElementById('settingsMask').classList.add('open');
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsMask').classList.remove('open');
+    }
+
+    function renderSettingsLists() {
+      const blEl = document.getElementById('blacklistChips');
+      blEl.innerHTML = state.blacklist.length
+        ? state.blacklist
+            .map(
+              (w) =>
+                `<span class="chip">${escapeHtml(w)}<button onclick="removeBlacklist('${escapeHtml(w)}')">×</button></span>`
+            )
+            .join('')
+        : '<span style="font-size:12px;color:var(--text-muted)">暂无额外屏蔽词</span>';
+
+      const boughtEl = document.getElementById('boughtList');
+      boughtEl.innerHTML = state.boughtLog.length
+        ? state.boughtLog
+            .slice(0, 10)
+            .map(
+              (b) =>
+                `<div class="baseline-row"><span>${escapeHtml(b.name)}</span><span style="color:var(--rose-deep);font-weight:600">${escapeHtml(b.price)} <small style="color:var(--text-muted);font-weight:400">${escapeHtml(b.date)}</small></span></div>`
+            )
+            .join('')
+        : '<div style="font-size:12px;color:var(--text-muted)">还没有记录，买到心仪好价时点“买到了”就会记在这里。</div>';
+
+      const baseEl = document.getElementById('baselineList');
+      const items = Object.entries(state.baseline.items || {});
+      baseEl.innerHTML = items.length
+        ? items
+            .map(
+              ([cat, info]) =>
+                `<div class="baseline-row"><span>${escapeHtml(cat)}</span><span style="color:var(--text-secondary)">常价约 ${info.typical_price}元/${escapeHtml(info.unit)}</span></div>`
+            )
+            .join('')
+        : '<div style="font-size:12px;color:var(--text-muted)">待首次抓取积累中...</div>';
+    }
+
+    function addBlacklist() {
+      const input = document.getElementById('blacklistInput');
+      const val = (input.value || '').trim();
+      if (!val) return;
+      if (!state.blacklist.includes(val)) {
+        state.blacklist.push(val);
+        saveLS(STORAGE_KEYS.blacklist, state.blacklist);
+      }
+      input.value = '';
+      renderSettingsLists();
+      renderAll();
+      showToast(`已屏蔽：${val}`);
+    }
+
+    function removeBlacklist(val) {
+      state.blacklist = state.blacklist.filter((x) => x !== val);
+      saveLS(STORAGE_KEYS.blacklist, state.blacklist);
+      renderSettingsLists();
+      renderAll();
+    }
+
+    function saveGithubConfig() {
+      const repo = document.getElementById('ghRepoInput').value.trim();
+      const token = document.getElementById('ghTokenInput').value.trim();
+      saveLS(STORAGE_KEYS.ghRepo, repo);
+      saveLS(STORAGE_KEYS.ghToken, token);
+      showToast('已保存，现在点“刷新”可一键唤醒云端抓取');
+    }
+
+    function checkLock() {
+      const ok = loadLS(STORAGE_KEYS.unlocked, false) === APP_PASSCODE;
+      const screen = document.getElementById('lockScreen');
+      if (ok) {
+        screen.classList.add('hidden');
+      } else {
+        screen.classList.remove('hidden');
+      }
+    }
+
+    function unlockApp() {
+      const input = document.getElementById('lockInput');
+      const err = document.getElementById('lockErr');
+      if ((input.value || '').trim() === APP_PASSCODE) {
+        saveLS(STORAGE_KEYS.unlocked, APP_PASSCODE);
+        document.getElementById('lockScreen').classList.add('hidden');
+        err.textContent = '';
+      } else {
+        err.textContent = '密码不对，再试一次哦';
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    checkLock();
+    loadData(true);
+  </script>
+</body>
+</html>
