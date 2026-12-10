@@ -967,7 +967,7 @@
     }
 
     function getFilteredBuckets() {
-      const clean = state.deals.filter((d) => !isBlacklisted(d));
+      const clean = state.deals.filter((d) => !d.for_him_only && !isBlacklisted(d));
 
       const godAll = clean.filter((d) => d.tab === 'god');
       const godActive = sortWithSunk(godAll.filter((d) => d.status !== 'gone'));
