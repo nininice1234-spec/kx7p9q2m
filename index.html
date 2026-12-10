@@ -1115,7 +1115,7 @@
             <div class="deal-list">
               ${
                 buckets.urgentActive.length
-                  ? buckets.urgentActive.map((d) => renderRow(d, { showQuickBought: true })).join('')
+                  ? buckets.urgentActive.map((d) => renderRow(d)).join('')
                   : '<div class="empty-state">暂时没刷到你急买的商品</div>'
               }
             </div>
