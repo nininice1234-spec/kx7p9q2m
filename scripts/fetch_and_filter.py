@@ -391,8 +391,12 @@ def build_gemini_prompt(batch: List[Dict[str, Any]], baseline: Dict[str, Any]) -
 
 【三、特殊处理要求】
 - 如果一条微博里一口气写了多个商品（合集），请把它**拆分成多条独立的 JSON 对象**，共用同一个 raw_id！
-- 标题（name）必须翻译成**简短清晰的大白话商品名**（不超过 16 个字），绝对不要照抄乱七八糟的原帖符号。
-- 必须提取**总价（total_price）**和**数量规格（quantity_desc，如“2罐”“24包”“100ml”）**，让用户一眼看清要不要囤一大箱；如果能算出单价，填 unit_price_desc（如“8元/罐”）。
+- 标题（name）必须翻译成**简短清晰的大白话商品名**（不超过 18 个字），**如果原帖里有品牌名，必须保留品牌名**（例如“简爱干噎酸奶”“悦鲜活鲜奶”，不要把品牌删掉！只有原帖真没写品牌才不写）。
+- 必须提取**纯数字总价（total_price，只填数字如 "16" 或 "20"，绝对不要带 "r"、"元"、"¥"）**和**数量规格（quantity_desc，如“2罐”“24包”“100ml”）**；如果能算出单价，填 unit_price_desc（如“8元/罐”）。
+- **keywords（品类同义词）极其重要，用于前端精准匹配“急买”**：
+  - 必须是商品的**真实品类及常见叫法**！例如“悦鲜活鲜奶”的 keywords 必须包含 `["牛奶", "鲜奶", "纯牛奶", "悦鲜活"]`；“骆驼抓绒外套/硬壳”的 keywords 包含 `["冲锋衣", "外套", "抓绒"]`。
+  - **绝对不要把无关材质词放进 keywords！** 例如“牛奶绒四件套”是床上用品，category 填“家居床品”，keywords 只能填 `["四件套", "床品", "床上用品", "被套"]`，绝对不能包含“牛奶”！
+- 如果是需要抖音刷券/领券的，把 is_coupon 设为 true；如果是拼单的，把 is_group_buy 设为 true。
 - 如果标题里已经明确写着“已结束/黄了/车走/无货”，把 title_says_gone 设为 true。
 - 如果帖子是外卖券，把 is_takeout 设为 true（要拉人助力的直接丢弃）。
 
@@ -658,17 +662,19 @@ def main() -> None:
             print(f"   [丢弃假外卖] {item.get('name')}")
             continue
 
+        clean_price = re.sub(r"[rR元¥￥\s]", "", str(item.get("total_price") or "")).strip()
         deal_id = f"{raw_id}_{idx}"
         new_deals.append({
             "id": deal_id,
             "raw_id": raw_id,
-            "name": (item.get("name") or src["raw_title"][:16]).strip(),
-            "total_price": str(item.get("total_price") or "").strip(),
+            "name": (item.get("name") or src["raw_title"][:18]).strip(),
+            "total_price": clean_price,
             "quantity_desc": str(item.get("quantity_desc") or "").strip(),
             "unit_price_desc": str(item.get("unit_price_desc") or "").strip(),
             "discount_note": str(item.get("discount_note") or "").strip(),
             "tab": item.get("tab") if item.get("tab") in ("god", "daily", "coupon") else "daily",
             "is_group_buy": bool(item.get("is_group_buy")),
+            "is_coupon": bool(item.get("is_coupon")),
             "is_multi_channel": False,
             "status": status,
             "category": str(item.get("category") or "").strip(),
