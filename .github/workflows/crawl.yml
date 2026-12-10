@@ -1,0 +1,41 @@
+name: 买买小袋手动巡检
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  crawl-and-filter:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python 环境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装轻量依赖
+        run: pip install -r requirements.txt
+
+      - name: 运行抓取与 Gemini 选品大脑
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DOUBAN_COOKIE: ${{ secrets.DOUBAN_COOKIE }}
+          WEIBO_COOKIE: ${{ secrets.WEIBO_COOKIE }}
+        run: python scripts/fetch_and_filter.py
+
+      - name: 保存最新数据到仓库
+        run: |
+          git config user.name "maimai-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/deals.json data/price_baseline.json
+          if git diff --staged --quiet; then
+            echo "数据无变化，无需提交"
+          else
+            git commit -m "chore: 更新最新好价数据"
+            git push
+          fi
