@@ -1,0 +1,19 @@
+{
+  "last_updated_date": "2026-12-10",
+  "note": "这里记录的是4个渠道里常见商品的日常优惠价（每天自动滚动更新一次）",
+  "items": {
+    "抽纸": { "typical_price": 1.0, "unit": "包", "seen_days": 1 },
+    "卷纸": { "typical_price": 1.2, "unit": "卷", "seen_days": 1 },
+    "纯牛奶": { "typical_price": 2.0, "unit": "盒", "seen_days": 1 },
+    "洗衣液": { "typical_price": 3.5, "unit": "斤", "seen_days": 1 },
+    "洗发水": { "typical_price": 25.0, "unit": "瓶", "seen_days": 1 },
+    "沐浴露": { "typical_price": 18.0, "unit": "瓶", "seen_days": 1 },
+    "卫生巾": { "typical_price": 0.45, "unit": "片", "seen_days": 1 },
+    "牙膏": { "typical_price": 6.0, "unit": "支", "seen_days": 1 },
+    "洗洁精": { "typical_price": 3.0, "unit": "斤", "seen_days": 1 },
+    "猫粮": { "typical_price": 18.0, "unit": "斤", "seen_days": 1 },
+    "猫砂": { "typical_price": 1.8, "unit": "斤", "seen_days": 1 },
+    "水果罐头": { "typical_price": 9.5, "unit": "罐", "seen_days": 1 },
+    "咖啡液": { "typical_price": 1.8, "unit": "颗", "seen_days": 1 }
+  }
+}

@@ -1,0 +1,691 @@
+# -*- coding: utf-8 -*-
+"""
+羊毛雷达 - 后台自动抓取 + Gemini 选品大脑 + 每日底价记忆本
+运行环境：GitHub Actions (Python 3.11+)，100% 零成本免费运行。
+"""
+
+import json
+import os
+import re
+import statistics
+import time
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
+from bs4 import BeautifulSoup
+
+import config
+
+# 北京时间 (UTC+8)
+BJ_TZ = timezone(timedelta(hours=8))
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT_DIR / "data"
+DEALS_FILE = DATA_DIR / "deals.json"
+BASELINE_FILE = DATA_DIR / "price_baseline.json"
+
+DEFAULT_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+}
+
+
+def now_bj() -> datetime:
+    return datetime.now(BJ_TZ)
+
+
+def iso_now() -> str:
+    return now_bj().isoformat(timespec="seconds")
+
+
+def load_json(path: Path, default: Any) -> Any:
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception as e:
+        print(f"[警告] 读取 {path.name} 失败: {e}")
+        return default
+
+
+def save_json(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+
+# =====================================================================
+# 1. 豆瓣小组抓取（支持 Cookie 翻末尾回复测车走/车回）
+# =====================================================================
+def parse_douban_time(time_str: str) -> datetime:
+    """把豆瓣列表里的简写时间（如 '05-12 14:20' 或 '2025-12-10'）转成北京时间。"""
+    now = now_bj()
+    s = time_str.strip()
+    try:
+        if re.match(r"^\d{2}-\d{2}\s+\d{2}:\d{2}$", s):
+            dt = datetime.strptime(f"{now.year}-{s}", "%Y-%m-%d %H:%M").replace(tzinfo=BJ_TZ)
+            # 防止跨年（比如 1 月看 12 月的帖）
+            if dt > now + timedelta(days=2):
+                dt = dt.replace(year=now.year - 1)
+            return dt
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", s):
+            return datetime.strptime(s, "%Y-%m-%d").replace(tzinfo=BJ_TZ)
+    except Exception:
+        pass
+    return now
+
+
+def fetch_douban_group_direct(group: Dict[str, str], cookie: str) -> List[Dict[str, Any]]:
+    url = f"https://www.douban.com/group/{group['id']}/discussion?start=0&type=new"
+    # 注：默认不带 type=new 就是按“最后回应时间”排序，这正是我们需要的！
+    url = f"https://www.douban.com/group/{group['id']}/discussion?start=0"
+    headers = dict(DEFAULT_HEADERS)
+    headers["Referer"] = f"https://www.douban.com/group/{group['id']}/"
+    if cookie:
+        headers["Cookie"] = cookie
+
+    resp = requests.get(url, headers=headers, timeout=18)
+    if resp.status_code != 200:
+        raise RuntimeError(f"HTTP {resp.status_code}")
+
+    soup = BeautifulSoup(resp.text, "html.parser")
+    rows = soup.select("table.olt tr")
+    if len(rows) <= 1:
+        raise RuntimeError("页面未包含帖子列表（可能触发风控或需要 Cookie）")
+
+    cutoff = now_bj() - timedelta(hours=config.ACTIVE_HOURS_WINDOW)
+    items: List[Dict[str, Any]] = []
+
+    for row in rows[1:]:
+        title_a = row.select_one("td.title a")
+        if not title_a:
+            continue
+        raw_title = (title_a.get("title") or title_a.get_text(strip=True)).strip()
+        href = title_a.get("href", "").strip()
+        m_id = re.search(r"/topic/(\d+)/", href)
+        topic_id = m_id.group(1) if m_id else href
+
+        tds = row.find_all("td")
+        reply_count = 0
+        last_time = now_bj()
+        if len(tds) >= 4:
+            rc_text = tds[2].get_text(strip=True)
+            if rc_text.isdigit():
+                reply_count = int(rc_text)
+            last_time = parse_douban_time(tds[3].get_text(strip=True))
+
+        # 只取最近 ACTIVE_HOURS_WINDOW 小时内有活跃的帖子（置顶帖除外）
+        if last_time < cutoff:
+            continue
+
+        items.append({
+            "raw_id": f"db_{topic_id}",
+            "topic_id": topic_id,
+            "source_type": "douban",
+            "source_name": group["name"],
+            "raw_title": raw_title,
+            "raw_content": raw_title,
+            "url": href,
+            "reply_count": reply_count,
+            "active_time": last_time.isoformat(timespec="seconds"),
+        })
+        if len(items) >= config.MAX_ITEMS_PER_SOURCE:
+            break
+
+    return items
+
+
+def fetch_rss_fallback(path: str, source_type: str, source_name: str) -> List[Dict[str, Any]]:
+    """通过 RSSHub 公共实例兜底抓取。"""
+    cutoff = now_bj() - timedelta(hours=config.ACTIVE_HOURS_WINDOW)
+    for base in config.RSSHUB_INSTANCES:
+        url = f"{base.rstrip('/')}/{path.lstrip('/')}"
+        try:
+            resp = requests.get(url, headers=DEFAULT_HEADERS, timeout=15)
+            if resp.status_code != 200 or "<rss" not in resp.text[:400].lower():
+                continue
+            root = ET.fromstring(resp.text)
+            items = []
+            for item in root.findall(".//item")[: config.MAX_ITEMS_PER_SOURCE]:
+                title = (item.findtext("title") or "").strip()
+                link = (item.findtext("link") or "").strip()
+                desc = (item.findtext("description") or "").strip()
+                clean_desc = BeautifulSoup(desc, "html.parser").get_text(" ", strip=True)
+                pub_raw = (item.findtext("pubDate") or "").strip()
+                pub_dt = now_bj()
+                try:
+                    from email.utils import parsedate_to_datetime
+                    pub_dt = parsedate_to_datetime(pub_raw).astimezone(BJ_TZ)
+                except Exception:
+                    pass
+                if pub_dt < cutoff:
+                    continue
+
+                m_id = re.search(r"/(\d+)", link)
+                raw_id = f"{source_type[:2]}_{m_id.group(1) if m_id else abs(hash(link))}"
+                items.append({
+                    "raw_id": raw_id,
+                    "topic_id": m_id.group(1) if m_id else "",
+                    "source_type": source_type,
+                    "source_name": source_name,
+                    "raw_title": title,
+                    "raw_content": (title + " | " + clean_desc[:350]).strip(" |"),
+                    "url": link,
+                    "reply_count": 0,
+                    "active_time": pub_dt.isoformat(timespec="seconds"),
+                })
+            if items:
+                print(f"  [RSS兜底成功] {source_name} via {base}: {len(items)} 条")
+                return items
+        except Exception as e:
+            print(f"  [RSS跳过] {base}: {e}")
+    return []
+
+
+def check_douban_last_replies(topic_url: str, reply_count: int, cookie: str) -> Tuple[str, bool]:
+    """
+    翻到豆瓣帖子最后一页回复，检查最新回复状态。
+    返回: (status: 'active' | 'gone', is_fake_takeout: bool)
+    """
+    if not cookie or not topic_url:
+        return "active", False
+
+    # 豆瓣每页 100 条回复，跳到最后一页
+    last_start = max(0, ((max(reply_count, 1) - 1) // 100) * 100)
+    url = f"{topic_url.rstrip('/')}/?start={last_start}"
+    headers = dict(DEFAULT_HEADERS)
+    headers["Cookie"] = cookie
+    headers["Referer"] = topic_url
+
+    try:
+        time.sleep(1.2)  # 温和延迟，防止触发豆瓣风控
+        resp = requests.get(url, headers=headers, timeout=15)
+        if resp.status_code != 200:
+            return "active", False
+        soup = BeautifulSoup(resp.text, "html.parser")
+        reply_nodes = soup.select("li.comment-item .reply-content")
+        if not reply_nodes:
+            return "active", False
+
+        recent_replies = [n.get_text(" ", strip=True) for n in reply_nodes[-12:]]
+        # 越靠后的回复越新
+        last_gone_idx = -1
+        last_back_idx = -1
+        gone_hits = 0
+        fake_takeout_hits = 0
+
+        for idx, text in enumerate(recent_replies):
+            if any(kw in text for kw in config.GONE_KEYWORDS):
+                gone_hits += 1
+                last_gone_idx = idx
+            if any(kw in text for kw in config.BACK_KEYWORDS):
+                last_back_idx = idx
+            if any(kw in text for kw in config.FAKE_TAKEOUT_KEYWORDS):
+                fake_takeout_hits += 1
+
+        is_fake_takeout = fake_takeout_hits >= 2
+        # 如果最新回复里有人喊“车回/有货了”，且时间晚于“车走”，则自动复活！
+        if last_back_idx > last_gone_idx and last_back_idx >= 0:
+            return "active", is_fake_takeout
+        if gone_hits >= 2 or (gone_hits >= 1 and last_gone_idx >= len(recent_replies) - 3):
+            return "gone", is_fake_takeout
+        return "active", is_fake_takeout
+    except Exception as e:
+        print(f"  [回复检查跳过] {topic_url}: {e}")
+        return "active", False
+
+
+# =====================================================================
+# 2. 微博博主抓取（自动支持按昵称查 UID + 移动端接口 + RSS 兜底）
+# =====================================================================
+def resolve_weibo_uid(nickname: str, cookie: str) -> str:
+    url = "https://m.weibo.cn/api/container/getIndex"
+    params = {"containerid": f"100103type=3&q={nickname}&t=0"}
+    headers = dict(DEFAULT_HEADERS)
+    headers["Referer"] = "https://m.weibo.cn/"
+    if cookie:
+        headers["Cookie"] = cookie
+    try:
+        resp = requests.get(url, params=params, headers=headers, timeout=12)
+        data = resp.json()
+        for card in data.get("data", {}).get("cards", []):
+            for item in card.get("card_group", []):
+                user = item.get("user") or {}
+                if user.get("screen_name") == nickname:
+                    return str(user.get("id", ""))
+            # 若没精确匹配，取第一个用户结果
+            for item in card.get("card_group", []):
+                user = item.get("user") or {}
+                if user.get("id"):
+                    return str(user.get("id"))
+    except Exception as e:
+        print(f"  [微博UID解析失败] {nickname}: {e}")
+    return ""
+
+
+def parse_weibo_time(created_at: str) -> datetime:
+    now = now_bj()
+    s = (created_at or "").strip()
+    if "刚刚" in s:
+        return now
+    m_min = re.search(r"(\d+)\s*分钟前", s)
+    if m_min:
+        return now - timedelta(minutes=int(m_min.group(1)))
+    m_hr = re.search(r"(\d+)\s*小时前", s)
+    if m_hr:
+        return now - timedelta(hours=int(m_hr.group(1)))
+    if s.startswith("昨天"):
+        m_hm = re.search(r"(\d{2}):(\d{2})", s)
+        if m_hm:
+            y = now - timedelta(days=1)
+            return y.replace(hour=int(m_hm.group(1)), minute=int(m_hm.group(2)), second=0)
+    try:
+        # 标准 RFC 格式: Thu Dec 10 12:30:00 +0800 2026
+        return datetime.strptime(s, "%a %b %d %H:%M:%S %z %Y").astimezone(BJ_TZ)
+    except Exception:
+        pass
+    return now
+
+
+def fetch_weibo_user(user_cfg: Dict[str, str], cookie: str) -> List[Dict[str, Any]]:
+    uid = (user_cfg.get("uid") or "").strip()
+    if not uid:
+        uid = resolve_weibo_uid(user_cfg["nickname"], cookie)
+    if not uid:
+        print(f"  [跳过] 暂未解析到微博博主 {user_cfg['nickname']} 的 UID（可在 scripts/config.py 填入）")
+        return []
+
+    url = "https://m.weibo.cn/api/container/getIndex"
+    params = {"type": "uid", "value": uid, "containerid": f"107603{uid}"}
+    headers = dict(DEFAULT_HEADERS)
+    headers["Referer"] = f"https://m.weibo.cn/u/{uid}"
+    if cookie:
+        headers["Cookie"] = cookie
+
+    cutoff = now_bj() - timedelta(hours=config.ACTIVE_HOURS_WINDOW)
+    try:
+        resp = requests.get(url, params=params, headers=headers, timeout=15)
+        data = resp.json()
+        cards = data.get("data", {}).get("cards", [])
+        items: List[Dict[str, Any]] = []
+        for card in cards:
+            if card.get("card_type") != 9:
+                continue
+            mblog = card.get("mblog") or {}
+            if mblog.get("isTop"):
+                continue
+            created = parse_weibo_time(mblog.get("created_at", ""))
+            if created < cutoff:
+                continue
+            raw_html = mblog.get("text") or ""
+            clean_text = BeautifulSoup(raw_html, "html.parser").get_text(" ", strip=True)
+            bid = mblog.get("bid") or mblog.get("id")
+            items.append({
+                "raw_id": f"wb_{mblog.get('id', bid)}",
+                "topic_id": str(mblog.get("id", "")),
+                "source_type": "weibo",
+                "source_name": user_cfg["name"],
+                "raw_title": clean_text[:80],
+                "raw_content": clean_text[:600],
+                "url": f"https://m.weibo.cn/detail/{mblog.get('id', bid)}",
+                "reply_count": int(mblog.get("comments_count") or 0),
+                "active_time": created.isoformat(timespec="seconds"),
+            })
+            if len(items) >= config.MAX_ITEMS_PER_SOURCE:
+                break
+        if items:
+            return items
+    except Exception as e:
+        print(f"  [微博直连失败] {user_cfg['name']}: {e}，尝试 RSS 兜底...")
+
+    return fetch_rss_fallback(f"weibo/user/{uid}", "weibo", user_cfg["name"])
+
+
+# =====================================================================
+# 3. Gemini AI 选品大脑（黑话翻译 + 合集拆分 + 精准分 3 栏 + 去垃圾）
+# =====================================================================
+def build_gemini_prompt(batch: List[Dict[str, Any]], baseline: Dict[str, Any]) -> str:
+    strictness_guide = {
+        "strict": "筛选标准【严格】：只有真正非常划算、显著低于常价的才进入 god（神价）；普通小折扣直接丢弃或仅极优质才进 daily。",
+        "medium": "筛选标准【适中】：真正破天荒/显著低于常价/大牌史低的进 god（神价）；去掉垃圾后所有正常靠谱好价进 daily（日常）；抖音刷券和普通拼单进 coupon（刷券）。",
+        "loose": "筛选标准【宽松】：只要看起来较划算就可以进 god 或 daily，宁可多留给用户挑，但黑名单垃圾仍必须坚决丢弃。",
+    }.get(config.STRICTNESS_LEVEL, "")
+
+    baseline_summary = {
+        k: f"{v.get('typical_price')}元/{v.get('unit')}"
+        for k, v in baseline.get("items", {}).items()
+    }
+
+    exclude_text = "\n".join(f"- {x}" for x in config.HARD_EXCLUDE_CATEGORIES)
+
+    compact_posts = [
+        {
+            "raw_id": p["raw_id"],
+            "source": p["source_name"],
+            "text": p["raw_content"],
+        }
+        for p in batch
+    ]
+
+    return f"""你是我的私人“羊毛选品大脑”，非常懂豆瓣买组/拼组和微博白菜博主的各种黑话、谐音梗和隐喻（例如“人类幼崽嗝屁袋”=避孕套、“大棕瓶”=雅诗兰黛小棕瓶、“r”=元、“作业”=优惠攻略）。
+
+{strictness_guide}
+
+【一、坚决丢弃（不要输出）】
+{exclude_text}
+
+【二、保留后的分类规则（tab 字段三选一）】
+1. "god"（神价）：不管什么品类（家庭日用、洗护护肤美妆、鞋服、零食水果、300变100多这类破天荒小家电、超级便宜的猫粮等），只要价格显著低于组内常价、史低、漏洞价，就放进 god！
+   - 注意：大牌护肤美妆/冲锋衣等高价值商品的超级神价拼单，也放进 "god"，同时把 is_group_buy 设为 true！
+2. "daily"（日常）：去掉上述垃圾后，其余所有正常靠谱的日常好价（例如两罐16元的黄桃罐头、普通好价的洗护纸巾牛奶、咖啡茶饮、家居床品、日常猫粮等）。
+3. "coupon"（刷券）：抖音商城需要看运气刷券/领券、或普通非神价的拼单/领券车。
+
+【三、特殊处理要求】
+- 如果一条微博里一口气写了多个商品（合集），请把它**拆分成多条独立的 JSON 对象**，共用同一个 raw_id！
+- 标题（name）必须翻译成**简短清晰的大白话商品名**（不超过 16 个字），绝对不要照抄乱七八糟的原帖符号。
+- 必须提取**总价（total_price）**和**数量规格（quantity_desc，如“2罐”“24包”“100ml”）**，让用户一眼看清要不要囤一大箱；如果能算出单价，填 unit_price_desc（如“8元/罐”）。
+- 如果标题里已经明确写着“已结束/黄了/车走/无货”，把 title_says_gone 设为 true。
+- 如果帖子是外卖券，把 is_takeout 设为 true（要拉人助力的直接丢弃）。
+
+【四、当前组内常见商品日常优惠价参考（底价记忆本）】
+{json.dumps(baseline_summary, ensure_ascii=False)}
+
+【五、待处理的原始帖子列表】
+{json.dumps(compact_posts, ensure_ascii=False)}
+
+请**仅返回合法的 JSON 数组**（不要加 markdown 代码块以外的任何废话），每个保留的商品对象格式如下：
+[
+  {{
+    "raw_id": "原帖的raw_id",
+    "name": "真心黄桃罐头",
+    "total_price": "16",
+    "quantity_desc": "2罐",
+    "unit_price_desc": "8元/罐",
+    "discount_note": "少见尝鲜价",
+    "tab": "daily",
+    "is_group_buy": false,
+    "is_takeout": false,
+    "title_says_gone": false,
+    "category": "水果罐头",
+    "unit_price_num": 8.0,
+    "unit_name": "罐",
+    "keywords": ["黄桃罐头", "罐头", "水果", "零食"]
+  }}
+]
+如果这一批全部都是垃圾，请返回空数组 []。"""
+
+
+def call_gemini_batch(batch: List[Dict[str, Any]], baseline: Dict[str, Any], api_key: str) -> List[Dict[str, Any]]:
+    prompt = build_gemini_prompt(batch, baseline)
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.2,
+            "responseMimeType": "application/json",
+        },
+    }
+
+    for model_name in config.GEMINI_MODELS:
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model_name}:generateContent?key={api_key}"
+        )
+        try:
+            resp = requests.post(url, json=payload, timeout=45)
+            if resp.status_code == 429:
+                print(f"  [限流] {model_name} 触发 429，等待 5 秒后尝试备用模型...")
+                time.sleep(5)
+                continue
+            if resp.status_code != 200:
+                print(f"  [API错误] {model_name}: HTTP {resp.status_code} {resp.text[:200]}")
+                continue
+
+            data = resp.json()
+            text = (
+                data.get("candidates", [{}])[0]
+                .get("content", {})
+                .get("parts", [{}])[0]
+                .get("text", "")
+                .strip()
+            )
+            # 去掉可能包裹的 ```json ... ```
+            text = re.sub(r"^```(?:json)?\s*", "", text)
+            text = re.sub(r"\s*```$", "", text)
+            parsed = json.loads(text)
+            if isinstance(parsed, list):
+                return parsed
+        except Exception as e:
+            print(f"  [Gemini解析失败] {model_name}: {e}")
+    return []
+
+
+# =====================================================================
+# 4. 多渠道热度聚合 + 每日一次更新底价记忆本
+# =====================================================================
+def mark_multi_channel(deals: List[Dict[str, Any]]) -> None:
+    """如果同一商品/品类核心词在 2 个及以上渠道同时出现，标为多渠道刷屏并升格神价。"""
+    groups: Dict[str, List[Dict[str, Any]]] = {}
+    for d in deals:
+        if d.get("status") == "gone":
+            continue
+        # 用标准化商品名前 4 个中文字 + 品类做轻量聚合键
+        clean = re.sub(r"[^\u4e00-\u9fa5a-zA-Z0-9]", "", d.get("name", ""))
+        if len(clean) < 3:
+            continue
+        key = f"{d.get('category', '')}:{clean[:4]}"
+        groups.setdefault(key, []).append(d)
+
+    for key, items in groups.items():
+        sources = {x.get("source_name") for x in items}
+        if len(sources) >= 2:
+            for x in items:
+                x["is_multi_channel"] = True
+                if x.get("tab") == "daily":
+                    x["tab"] = "god"
+                if not x.get("discount_note"):
+                    x["discount_note"] = "多渠道都在推"
+
+
+def update_daily_baseline_if_needed(deals: List[Dict[str, Any]], baseline: Dict[str, Any]) -> bool:
+    """每天只更新一次底价记忆本（针对经常反复出现的商品）。"""
+    today_str = now_bj().strftime("%Y-%m-%d")
+    if baseline.get("last_updated_date") == today_str:
+        return False
+
+    samples: Dict[str, List[Tuple[float, str]]] = {}
+    for d in deals:
+        cat = (d.get("category") or "").strip()
+        price = d.get("unit_price_num")
+        unit = (d.get("unit_name") or "").strip()
+        if not cat or not isinstance(price, (int, float)) or price <= 0 or not unit:
+            continue
+        samples.setdefault(cat, []).append((float(price), unit))
+
+    items_map = baseline.setdefault("items", {})
+    updated_count = 0
+    for cat, vals in samples.items():
+        # 同单位聚合，取出现最多的单位
+        unit_counts: Dict[str, List[float]] = {}
+        for p, u in vals:
+            unit_counts.setdefault(u, []).append(p)
+        best_unit, prices = max(unit_counts.items(), key=lambda kv: len(kv[1]))
+        # 至少出现 2 次，或已在记忆本中
+        if len(prices) < 2 and cat not in items_map:
+            continue
+
+        med = round(statistics.median(prices), 2)
+        if cat in items_map and items_map[cat].get("unit") == best_unit:
+            old_p = float(items_map[cat]["typical_price"])
+            # 平滑滚动更新（70% 历史 + 30% 今日中位数），防止单日漏洞价带偏
+            new_p = round(old_p * 0.7 + med * 0.3, 2)
+            items_map[cat]["typical_price"] = new_p
+            items_map[cat]["seen_days"] = int(items_map[cat].get("seen_days", 1)) + 1
+        else:
+            items_map[cat] = {
+                "typical_price": med,
+                "unit": best_unit,
+                "seen_days": 1,
+            }
+        updated_count += 1
+
+    baseline["last_updated_date"] = today_str
+    print(f"[底价记忆本] 今日首次盘点完成，更新了 {updated_count} 个常驻品类。")
+    return True
+
+
+# =====================================================================
+# 5. 主流程
+# =====================================================================
+def main() -> None:
+    print(f"=== 羊毛雷达巡检开始 ({iso_now()}) ===")
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    douban_cookie = os.environ.get("DOUBAN_COOKIE", "").strip()
+    weibo_cookie = os.environ.get("WEIBO_COOKIE", "").strip()
+
+    if not gemini_key:
+        raise SystemExit("❌ 未检测到 GEMINI_API_KEY 环境变量！请在 GitHub Secrets 中配置。")
+
+    baseline = load_json(BASELINE_FILE, {"last_updated_date": "", "items": {}})
+    old_data = load_json(DEALS_FILE, {"updated_at": "", "deals": []})
+    old_deals: List[Dict[str, Any]] = old_data.get("deals", [])
+
+    # 1. 抓取 4 个渠道
+    raw_posts: List[Dict[str, Any]] = []
+
+    for g in config.DOUBAN_GROUPS:
+        print(f"-> 正在抓取豆瓣【{g['name']}】...")
+        try:
+            posts = fetch_douban_group_direct(g, douban_cookie)
+            print(f"   直连抓到 {len(posts)} 条近期活跃帖")
+        except Exception as e:
+            print(f"   直连受限 ({e})，切换 RSS 兜底...")
+            posts = fetch_rss_fallback(f"douban/group/{g['id']}", "douban", g["name"])
+        raw_posts.extend(posts)
+
+    for w in config.WEIBO_USERS:
+        print(f"-> 正在抓取微博【{w['name']}】...")
+        posts = fetch_weibo_user(w, weibo_cookie)
+        print(f"   抓到 {len(posts)} 条近期微博")
+        raw_posts.extend(posts)
+
+    if not raw_posts:
+        print("⚠️ 本次未抓到任何新帖，保留现有数据并更新巡检时间。")
+        old_data["updated_at"] = iso_now()
+        old_data["last_run_note"] = "本次巡检暂未抓到新帖（可能渠道短暂限流）"
+        save_json(DEALS_FILE, old_data)
+        return
+
+    raw_by_id = {p["raw_id"]: p for p in raw_posts}
+
+    # 2. 分批交给 Gemini AI 筛选与结构化
+    ai_results: List[Dict[str, Any]] = []
+    batch_size = 20
+    for i in range(0, len(raw_posts), batch_size):
+        batch = raw_posts[i : i + batch_size]
+        print(f"-> 呼叫 Gemini 分析第 {i + 1}~{i + len(batch)} 条...")
+        res = call_gemini_batch(batch, baseline, gemini_key)
+        ai_results.extend(res)
+        if i + batch_size < len(raw_posts):
+            time.sleep(2)
+
+    print(f"-> Gemini 筛选出 {len(ai_results)} 条有效好价商品")
+
+    # 3. 对筛选出的豆瓣帖子翻最后一页回复，检测“车走/车回/假外卖”（仅查筛出的少量帖子，绝不触发风控）
+    reply_cache: Dict[str, Tuple[str, bool]] = {}
+    new_deals: List[Dict[str, Any]] = []
+
+    for idx, item in enumerate(ai_results):
+        raw_id = item.get("raw_id", "")
+        src = raw_by_id.get(raw_id)
+        if not src:
+            continue
+
+        status = "gone" if item.get("title_says_gone") else "active"
+        is_fake_takeout = False
+
+        if src["source_type"] == "douban" and douban_cookie:
+            if raw_id not in reply_cache:
+                reply_cache[raw_id] = check_douban_last_replies(
+                    src["url"], src.get("reply_count", 0), douban_cookie
+                )
+            rep_status, is_fake_takeout = reply_cache[raw_id]
+            if rep_status == "gone":
+                status = "gone"
+            elif rep_status == "active" and not item.get("title_says_gone"):
+                status = "active"
+
+        # 评论区一片喊领不到的假外卖券，直接丢弃！
+        if item.get("is_takeout") and is_fake_takeout:
+            print(f"   [丢弃假外卖] {item.get('name')}")
+            continue
+
+        deal_id = f"{raw_id}_{idx}"
+        new_deals.append({
+            "id": deal_id,
+            "raw_id": raw_id,
+            "name": (item.get("name") or src["raw_title"][:16]).strip(),
+            "total_price": str(item.get("total_price") or "").strip(),
+            "quantity_desc": str(item.get("quantity_desc") or "").strip(),
+            "unit_price_desc": str(item.get("unit_price_desc") or "").strip(),
+            "discount_note": str(item.get("discount_note") or "").strip(),
+            "tab": item.get("tab") if item.get("tab") in ("god", "daily", "coupon") else "daily",
+            "is_group_buy": bool(item.get("is_group_buy")),
+            "is_multi_channel": False,
+            "status": status,
+            "category": str(item.get("category") or "").strip(),
+            "unit_price_num": item.get("unit_price_num"),
+            "unit_name": str(item.get("unit_name") or "").strip(),
+            "keywords": item.get("keywords") or [],
+            "source_name": src["source_name"],
+            "url": src["url"],
+            "active_time": src["active_time"],
+        })
+
+    # 4. 合并历史 48 小时数据（同 raw_id 以最新巡检结果覆盖，车回自动复活；绝不永久拉黑）
+    new_raw_ids = {d["raw_id"] for d in new_deals}
+    cutoff_max = now_bj() - timedelta(hours=config.KEEP_HOURS_MAX)
+    merged: List[Dict[str, Any]] = list(new_deals)
+
+    for old in old_deals:
+        if old.get("is_demo"):
+            continue
+        if old.get("raw_id") in new_raw_ids:
+            continue
+        try:
+            t = datetime.fromisoformat(old.get("active_time", ""))
+            if t.tzinfo is None:
+                t = t.replace(tzinfo=BJ_TZ)
+            if t >= cutoff_max:
+                merged.append(old)
+        except Exception:
+            pass
+
+    # 5. 多渠道热度聚合 + 按最新活跃时间倒序排列
+    mark_multi_channel(merged)
+    merged.sort(key=lambda x: x.get("active_time", ""), reverse=True)
+
+    # 6. 每天一次更新底价记忆本
+    if update_daily_baseline_if_needed(merged, baseline):
+        save_json(BASELINE_FILE, baseline)
+
+    save_json(DEALS_FILE, {
+        "updated_at": iso_now(),
+        "total_count": len(merged),
+        "strictness": config.STRICTNESS_LEVEL,
+        "has_douban_cookie": bool(douban_cookie),
+        "deals": merged,
+    })
+    print(f"=== 巡检完成！当前看板共保留 {len(merged)} 条好价 ===")
+
+
+if __name__ == "__main__":
+    main()
