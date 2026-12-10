@@ -576,10 +576,19 @@ def mark_multi_channel(deals: List[Dict[str, Any]]) -> None:
 
 
 def update_daily_baseline_if_needed(deals: List[Dict[str, Any]], baseline: Dict[str, Any]) -> bool:
-    """每天只更新一次底价记忆本：大品类平滑更新 + 常见品牌/规格累计出现≥3次自动晋升收录！"""
-    today_str = now_bj().strftime("%Y-%m-%d")
+    """
+    每天盘点一次底价记忆本：
+    1. 大品类常价平滑更新，永久保留；
+    2. 常见品牌/规格采用滑动窗口：最近 30 天内出现 >= 3 次自动晋升进本；
+    3. 已进本的品牌若连续 90 天未再出现，自动退场，保持长期清爽。
+    """
+    today_dt = now_bj().date()
+    today_str = today_dt.strftime("%Y-%m-%d")
     if baseline.get("last_updated_date") == today_str:
         return False
+
+    cutoff_30d = (today_dt - timedelta(days=30)).strftime("%Y-%m-%d")
+    cutoff_90d = (today_dt - timedelta(days=90)).strftime("%Y-%m-%d")
 
     cat_samples: Dict[str, List[Tuple[float, str]]] = {}
     brand_samples: Dict[str, List[Tuple[float, str]]] = {}
@@ -600,7 +609,7 @@ def update_daily_baseline_if_needed(deals: List[Dict[str, Any]], baseline: Dict[
     pending_brands = baseline.setdefault("pending_brands", {})
     updated_count = 0
 
-    # 1. 更新大品类常价
+    # 1. 更新大品类常价（永久保留）
     for cat, vals in cat_samples.items():
         unit_counts: Dict[str, List[float]] = {}
         for p, u in vals:
@@ -613,11 +622,18 @@ def update_daily_baseline_if_needed(deals: List[Dict[str, Any]], baseline: Dict[
             old_p = float(items_map[cat]["typical_price"])
             items_map[cat]["typical_price"] = round(old_p * 0.7 + med * 0.3, 2)
             items_map[cat]["seen_days"] = int(items_map[cat].get("seen_days", 1)) + 1
+            items_map[cat]["last_seen"] = today_str
         else:
-            items_map[cat] = {"typical_price": med, "unit": best_unit, "seen_days": 1}
+            items_map[cat] = {
+                "typical_price": med,
+                "unit": best_unit,
+                "seen_days": 1,
+                "last_seen": today_str,
+                "is_brand": False,
+            }
         updated_count += 1
 
-    # 2. 常见品牌/规格观察池：累计出现 >= 3 次自动晋升到正式底价记忆本，冷门偶发品牌不收录
+    # 2. 常见品牌/规格：30 天内出现 >= 3 次自动晋升
     for bkey, vals in brand_samples.items():
         unit_counts = {}
         for p, u in vals:
@@ -630,25 +646,46 @@ def update_daily_baseline_if_needed(deals: List[Dict[str, Any]], baseline: Dict[
                 old_p = float(items_map[bkey]["typical_price"])
                 items_map[bkey]["typical_price"] = round(old_p * 0.7 + med * 0.3, 2)
                 items_map[bkey]["seen_days"] = int(items_map[bkey].get("seen_days", 1)) + 1
+                items_map[bkey]["last_seen"] = today_str
                 updated_count += 1
         else:
-            rec = pending_brands.get(bkey) or {"prices": [], "unit": best_unit, "count": 0}
+            rec = pending_brands.get(bkey) or {"unit": best_unit, "records": []}
             if rec.get("unit") == best_unit:
-                rec["prices"] = (rec.get("prices", []) + prices)[-10:]
-                rec["count"] = int(rec.get("count", 0)) + len(prices)
-                if rec["count"] >= 3:
+                # 先清理超过 30 天的旧观察记录
+                fresh = [r for r in rec.get("records", []) if r.get("date", "") >= cutoff_30d]
+                for p in prices:
+                    fresh.append({"date": today_str, "price": p})
+                if len(fresh) >= 3:
                     items_map[bkey] = {
-                        "typical_price": round(statistics.median(rec["prices"]), 2),
+                        "typical_price": round(statistics.median([r["price"] for r in fresh]), 2),
                         "unit": best_unit,
                         "seen_days": 1,
+                        "last_seen": today_str,
+                        "is_brand": True,
                     }
                     pending_brands.pop(bkey, None)
                     updated_count += 1
                 else:
-                    pending_brands[bkey] = rec
+                    pending_brands[bkey] = {"unit": best_unit, "records": fresh}
+
+    # 3. 清理观察池中超过 30 天无记录的条目
+    for bkey in list(pending_brands.keys()):
+        fresh = [r for r in pending_brands[bkey].get("records", []) if r.get("date", "") >= cutoff_30d]
+        if fresh:
+            pending_brands[bkey]["records"] = fresh
+        else:
+            pending_brands.pop(bkey, None)
+
+    # 4. 退场机制：已进本的品牌若连续 90 天未出现，自动悄悄退出
+    retired_count = 0
+    for k in list(items_map.keys()):
+        info = items_map[k]
+        if info.get("is_brand") and info.get("last_seen", today_str) < cutoff_90d:
+            items_map.pop(k, None)
+            retired_count += 1
 
     baseline["last_updated_date"] = today_str
-    print(f"[底价记忆本] 今日盘点完成，更新/晋升了 {updated_count} 个品类与常见品牌。")
+    print(f"[底价记忆本] 今日盘点完成：更新/晋升 {updated_count} 项，自动退场 {retired_count} 项。")
     return True
 
 
