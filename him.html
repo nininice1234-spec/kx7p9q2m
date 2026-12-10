@@ -113,10 +113,10 @@
       to { transform: rotate(360deg); }
     }
 
-    /* 顶部悬浮纯白胶囊标签栏（5个标签紧凑排一排） */
+    /* 顶部悬浮纯白胶囊标签栏（4个标签紧凑排一排） */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 3px;
       background: var(--surface);
       padding: 4px;
@@ -689,9 +689,6 @@
       <button class="tab-btn" data-tab="daily" onclick="switchTab('daily')">
         <span>日常</span><span class="tab-count" id="cnt-daily">0</span>
       </button>
-      <button class="tab-btn" data-tab="coupon" onclick="switchTab('coupon')">
-        <span>刷券</span><span class="tab-count" id="cnt-coupon">0</span>
-      </button>
       <button class="tab-btn" data-tab="weibo" onclick="switchTab('weibo')">
         <span>微博</span><span class="tab-count" id="cnt-weibo">0</span>
       </button>
@@ -1045,7 +1042,6 @@
       document.getElementById('cnt-god').textContent = buckets.godActive.length;
       document.getElementById('cnt-urgent').textContent = buckets.urgentActive.length;
       document.getElementById('cnt-daily').textContent = buckets.dailyActive.length;
-      document.getElementById('cnt-coupon').textContent = buckets.couponActive.length;
       document.getElementById('cnt-weibo').textContent = buckets.weiboActive.length;
 
       const container = document.getElementById('mainContainer');
