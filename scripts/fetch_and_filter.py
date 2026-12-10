@@ -304,6 +304,52 @@ def fetch_weibo_user(user_cfg: Dict[str, str], cookie: str) -> List[Dict[str, An
         print(f"  [跳过] 暂未解析到微博博主 {user_cfg['nickname']} 的 UID（可在 scripts/config.py 填入）")
         return []
 
+    cutoff = now_bj() - timedelta(hours=config.ACTIVE_HOURS_WINDOW)
+
+    # 方案 1：优先走网页版 weibo.com AJAX 接口（完美匹配从 weibo.com 复制的 Cookie！）
+    if cookie:
+        try:
+            ajax_url = "https://weibo.com/ajax/statuses/mymblog"
+            ajax_params = {"uid": uid, "page": 1, "feature": 0}
+            ajax_headers = dict(DEFAULT_HEADERS)
+            ajax_headers["Referer"] = f"https://weibo.com/u/{uid}"
+            ajax_headers["Cookie"] = cookie
+            ajax_headers["X-Requested-With"] = "XMLHttpRequest"
+            resp = requests.get(ajax_url, params=ajax_params, headers=ajax_headers, timeout=15)
+            if resp.status_code == 200:
+                j = resp.json()
+                posts_list = j.get("data", {}).get("list", [])
+                items: List[Dict[str, Any]] = []
+                for mblog in posts_list:
+                    if mblog.get("isTop"):
+                        continue
+                    created = parse_weibo_time(mblog.get("created_at", ""))
+                    if created < cutoff:
+                        continue
+                    clean_text = (mblog.get("text_raw") or "").strip()
+                    if not clean_text:
+                        clean_text = BeautifulSoup(mblog.get("text") or "", "html.parser").get_text(" ", strip=True)
+                    mblogid = mblog.get("mblogid") or mblog.get("idstr") or mblog.get("id")
+                    items.append({
+                        "raw_id": f"wb_{mblog.get('idstr', mblogid)}",
+                        "topic_id": str(mblog.get("idstr", "")),
+                        "source_type": "weibo",
+                        "source_name": user_cfg["name"],
+                        "raw_title": clean_text[:80],
+                        "raw_content": clean_text[:700],
+                        "url": f"https://weibo.com/{uid}/{mblogid}",
+                        "reply_count": int(mblog.get("comments_count") or 0),
+                        "active_time": created.isoformat(timespec="seconds"),
+                    })
+                    if len(items) >= config.MAX_ITEMS_PER_SOURCE:
+                        break
+                if items:
+                    print(f"  [微博网页接口成功] {user_cfg['name']}: {len(items)} 条")
+                    return items
+        except Exception as e:
+            print(f"  [微博网页接口跳过] {user_cfg['name']}: {e}")
+
+    # 方案 2：移动端 m.weibo.cn 接口
     url = "https://m.weibo.cn/api/container/getIndex"
     params = {"type": "uid", "value": uid, "containerid": f"107603{uid}"}
     headers = dict(DEFAULT_HEADERS)
@@ -311,12 +357,11 @@ def fetch_weibo_user(user_cfg: Dict[str, str], cookie: str) -> List[Dict[str, An
     if cookie:
         headers["Cookie"] = cookie
 
-    cutoff = now_bj() - timedelta(hours=config.ACTIVE_HOURS_WINDOW)
     try:
         resp = requests.get(url, params=params, headers=headers, timeout=15)
         data = resp.json()
         cards = data.get("data", {}).get("cards", [])
-        items: List[Dict[str, Any]] = []
+        items = []
         for card in cards:
             if card.get("card_type") != 9:
                 continue
