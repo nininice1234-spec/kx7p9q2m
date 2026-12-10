@@ -424,7 +424,32 @@ def build_gemini_prompt(batch: List[Dict[str, Any]], baseline: Dict[str, Any]) -
 如果这一批全部都是垃圾，请返回空数组 []。"""
 
 
-def call_gemini_batch(batch: List[Dict[str, Any]], baseline: Dict[str, Any], api_key: str) -> List[Dict[str, Any]]:
+def discover_available_flash_models(api_key: str) -> List[str]:
+    """优先使用配置的模型，并自动向 Google 查询当前账号可用的最新 Flash 模型兜底。"""
+    candidates = list(config.GEMINI_MODELS)
+    try:
+        resp = requests.get(
+            f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}",
+            timeout=15,
+        )
+        if resp.status_code == 200:
+            for m in resp.json().get("models", []):
+                name = (m.get("name") or "").replace("models/", "")
+                methods = m.get("supportedGenerationMethods") or []
+                if "generateContent" in methods and "flash" in name.lower():
+                    if name not in candidates and "tts" not in name.lower() and "audio" not in name.lower() and "image" not in name.lower():
+                        candidates.append(name)
+    except Exception:
+        pass
+    return candidates
+
+
+def call_gemini_batch(
+    batch: List[Dict[str, Any]],
+    baseline: Dict[str, Any],
+    api_key: str,
+    model_list: List[str],
+) -> List[Dict[str, Any]]:
     prompt = build_gemini_prompt(batch, baseline)
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
@@ -434,37 +459,40 @@ def call_gemini_batch(batch: List[Dict[str, Any]], baseline: Dict[str, Any], api
         },
     }
 
-    for model_name in config.GEMINI_MODELS:
+    for model_name in model_list:
         url = (
             f"https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model_name}:generateContent?key={api_key}"
         )
-        try:
-            resp = requests.post(url, json=payload, timeout=45)
-            if resp.status_code == 429:
-                print(f"  [限流] {model_name} 触发 429，等待 5 秒后尝试备用模型...")
-                time.sleep(5)
-                continue
-            if resp.status_code != 200:
-                print(f"  [API错误] {model_name}: HTTP {resp.status_code} {resp.text[:200]}")
-                continue
+        for attempt in range(1, 4):
+            try:
+                resp = requests.post(url, json=payload, timeout=50)
+                if resp.status_code in (429, 503):
+                    wait_sec = 4 * attempt
+                    print(f"  [繁忙重试 {attempt}/3] {model_name} HTTP {resp.status_code}，等待 {wait_sec} 秒...")
+                    time.sleep(wait_sec)
+                    continue
+                if resp.status_code != 200:
+                    print(f"  [跳过模型] {model_name}: HTTP {resp.status_code}")
+                    break
 
-            data = resp.json()
-            text = (
-                data.get("candidates", [{}])[0]
-                .get("content", {})
-                .get("parts", [{}])[0]
-                .get("text", "")
-                .strip()
-            )
-            # 去掉可能包裹的 ```json ... ```
-            text = re.sub(r"^```(?:json)?\s*", "", text)
-            text = re.sub(r"\s*```$", "", text)
-            parsed = json.loads(text)
-            if isinstance(parsed, list):
-                return parsed
-        except Exception as e:
-            print(f"  [Gemini解析失败] {model_name}: {e}")
+                data = resp.json()
+                text = (
+                    data.get("candidates", [{}])[0]
+                    .get("content", {})
+                    .get("parts", [{}])[0]
+                    .get("text", "")
+                    .strip()
+                )
+                text = re.sub(r"^```(?:json)?\s*", "", text)
+                text = re.sub(r"\s*```$", "", text)
+                parsed = json.loads(text)
+                if isinstance(parsed, list):
+                    print(f"  [成功] 使用 {model_name} 筛出 {len(parsed)} 条")
+                    return parsed
+            except Exception as e:
+                print(f"  [解析异常] {model_name} 第{attempt}次: {e}")
+                time.sleep(2)
     return []
 
 
@@ -586,13 +614,15 @@ def main() -> None:
 
     raw_by_id = {p["raw_id"]: p for p in raw_posts}
 
-    # 2. 分批交给 Gemini AI 筛选与结构化
+    # 2. 分批交给 Gemini AI 筛选与结构化（自动发现可用模型 + 繁忙自动重试）
+    model_list = discover_available_flash_models(gemini_key)
+    print(f"-> 可用模型候选列表: {model_list[:5]}")
     ai_results: List[Dict[str, Any]] = []
-    batch_size = 20
+    batch_size = 35
     for i in range(0, len(raw_posts), batch_size):
         batch = raw_posts[i : i + batch_size]
         print(f"-> 呼叫 Gemini 分析第 {i + 1}~{i + len(batch)} 条...")
-        res = call_gemini_batch(batch, baseline, gemini_key)
+        res = call_gemini_batch(batch, baseline, gemini_key, model_list)
         ai_results.extend(res)
         if i + batch_size < len(raw_posts):
             time.sleep(2)
