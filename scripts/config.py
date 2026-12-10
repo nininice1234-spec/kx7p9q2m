@@ -95,6 +95,7 @@ FAKE_TAKEOUT_KEYWORDS = [
 # 🤖 【Gemini 模型配置（免费层）】
 # =====================================================================
 GEMINI_MODELS = [
-    "gemini-3.0-flash",
     "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-2.5-flash-lite",
 ]
