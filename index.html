@@ -966,6 +966,10 @@
       return [...normal, ...sunk];
     }
 
+    function isWeiboDeal(d) {
+      return d.source_type === 'weibo' || d.source_name === '小汤圆' || d.source_name === '小屁屁';
+    }
+
     function getFilteredBuckets() {
       const clean = state.deals.filter((d) => !d.for_him_only && !isBlacklisted(d));
 
@@ -974,13 +978,12 @@
       const godGone = godAll.filter((d) => d.status === 'gone');
 
       const urgentActive = sortWithSunk(clean.filter((d) => matchesUrgent(d)));
-      const dailyActive = sortWithSunk(clean.filter((d) => d.tab === 'daily' && d.status !== 'gone'));
-      const couponActive = sortWithSunk(clean.filter((d) => d.tab === 'coupon' && d.status !== 'gone'));
-      const weiboActive = sortWithSunk(
-        clean.filter((d) => (d.source_type === 'weibo' || d.source_name === '小汤圆' || d.source_name === '小屁屁') && d.status !== 'gone')
-      );
+      const dailyActive = sortWithSunk(clean.filter((d) => d.tab === 'daily' && !isWeiboDeal(d) && d.status !== 'gone'));
+      const couponActive = sortWithSunk(clean.filter((d) => d.tab === 'coupon' && !isWeiboDeal(d) && d.status !== 'gone'));
+      const weiboActive = sortWithSunk(clean.filter((d) => isWeiboDeal(d) && d.status !== 'gone'));
+      const allActive = sortWithSunk(clean.filter((d) => d.status !== 'gone'));
 
-      return { godActive, godGone, urgentActive, dailyActive, couponActive, weiboActive };
+      return { godActive, godGone, urgentActive, dailyActive, couponActive, weiboActive, allActive };
     }
 
     function switchTab(tab) {
@@ -1124,7 +1127,7 @@
       } else if (state.activeTab === 'daily') {
         const q = state.dailySearch.trim().toLowerCase();
         const shown = q
-          ? buckets.dailyActive.filter((d) =>
+          ? buckets.allActive.filter((d) =>
               `${d.name} ${d.category} ${(d.keywords || []).join(' ')} ${d.source_name}`
                 .toLowerCase()
                 .includes(q)
