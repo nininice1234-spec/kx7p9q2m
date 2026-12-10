@@ -466,11 +466,13 @@ def build_gemini_prompt(batch: List[Dict[str, Any]], baseline: Dict[str, Any]) -
     "is_takeout": false,
     "title_says_gone": false,
     "category": "水果罐头",
+    "brand_key": "真心黄桃罐头",
     "unit_price_num": 8.0,
     "unit_name": "罐",
     "keywords": ["黄桃罐头", "罐头", "水果", "零食"]
   }}
 ]
+说明：brand_key 用于细分底价记忆本，格式为“常见品牌+核心品类（如有关键克重规格如140g卷纸可带上，例如'维达140g卷纸'、'可悠然沐浴露'、'舒适达牙膏'）”，若无明确品牌则留空字符串 ""。
 如果这一批全部都是垃圾，请返回空数组 []。"""
 
 
@@ -574,49 +576,79 @@ def mark_multi_channel(deals: List[Dict[str, Any]]) -> None:
 
 
 def update_daily_baseline_if_needed(deals: List[Dict[str, Any]], baseline: Dict[str, Any]) -> bool:
-    """每天只更新一次底价记忆本（针对经常反复出现的商品）。"""
+    """每天只更新一次底价记忆本：大品类平滑更新 + 常见品牌/规格累计出现≥3次自动晋升收录！"""
     today_str = now_bj().strftime("%Y-%m-%d")
     if baseline.get("last_updated_date") == today_str:
         return False
 
-    samples: Dict[str, List[Tuple[float, str]]] = {}
+    cat_samples: Dict[str, List[Tuple[float, str]]] = {}
+    brand_samples: Dict[str, List[Tuple[float, str]]] = {}
+
     for d in deals:
-        cat = (d.get("category") or "").strip()
         price = d.get("unit_price_num")
         unit = (d.get("unit_name") or "").strip()
-        if not cat or not isinstance(price, (int, float)) or price <= 0 or not unit:
+        if not isinstance(price, (int, float)) or price <= 0 or not unit:
             continue
-        samples.setdefault(cat, []).append((float(price), unit))
+        cat = (d.get("category") or "").strip()
+        if cat:
+            cat_samples.setdefault(cat, []).append((float(price), unit))
+        bkey = (d.get("brand_key") or "").strip()
+        if bkey and bkey != cat and len(bkey) <= 14:
+            brand_samples.setdefault(bkey, []).append((float(price), unit))
 
     items_map = baseline.setdefault("items", {})
+    pending_brands = baseline.setdefault("pending_brands", {})
     updated_count = 0
-    for cat, vals in samples.items():
-        # 同单位聚合，取出现最多的单位
+
+    # 1. 更新大品类常价
+    for cat, vals in cat_samples.items():
         unit_counts: Dict[str, List[float]] = {}
         for p, u in vals:
             unit_counts.setdefault(u, []).append(p)
         best_unit, prices = max(unit_counts.items(), key=lambda kv: len(kv[1]))
-        # 至少出现 2 次，或已在记忆本中
         if len(prices) < 2 and cat not in items_map:
             continue
-
         med = round(statistics.median(prices), 2)
         if cat in items_map and items_map[cat].get("unit") == best_unit:
             old_p = float(items_map[cat]["typical_price"])
-            # 平滑滚动更新（70% 历史 + 30% 今日中位数），防止单日漏洞价带偏
-            new_p = round(old_p * 0.7 + med * 0.3, 2)
-            items_map[cat]["typical_price"] = new_p
+            items_map[cat]["typical_price"] = round(old_p * 0.7 + med * 0.3, 2)
             items_map[cat]["seen_days"] = int(items_map[cat].get("seen_days", 1)) + 1
         else:
-            items_map[cat] = {
-                "typical_price": med,
-                "unit": best_unit,
-                "seen_days": 1,
-            }
+            items_map[cat] = {"typical_price": med, "unit": best_unit, "seen_days": 1}
         updated_count += 1
 
+    # 2. 常见品牌/规格观察池：累计出现 >= 3 次自动晋升到正式底价记忆本，冷门偶发品牌不收录
+    for bkey, vals in brand_samples.items():
+        unit_counts = {}
+        for p, u in vals:
+            unit_counts.setdefault(u, []).append(p)
+        best_unit, prices = max(unit_counts.items(), key=lambda kv: len(kv[1]))
+        med = round(statistics.median(prices), 2)
+
+        if bkey in items_map:
+            if items_map[bkey].get("unit") == best_unit:
+                old_p = float(items_map[bkey]["typical_price"])
+                items_map[bkey]["typical_price"] = round(old_p * 0.7 + med * 0.3, 2)
+                items_map[bkey]["seen_days"] = int(items_map[bkey].get("seen_days", 1)) + 1
+                updated_count += 1
+        else:
+            rec = pending_brands.get(bkey) or {"prices": [], "unit": best_unit, "count": 0}
+            if rec.get("unit") == best_unit:
+                rec["prices"] = (rec.get("prices", []) + prices)[-10:]
+                rec["count"] = int(rec.get("count", 0)) + len(prices)
+                if rec["count"] >= 3:
+                    items_map[bkey] = {
+                        "typical_price": round(statistics.median(rec["prices"]), 2),
+                        "unit": best_unit,
+                        "seen_days": 1,
+                    }
+                    pending_brands.pop(bkey, None)
+                    updated_count += 1
+                else:
+                    pending_brands[bkey] = rec
+
     baseline["last_updated_date"] = today_str
-    print(f"[底价记忆本] 今日首次盘点完成，更新了 {updated_count} 个常驻品类。")
+    print(f"[底价记忆本] 今日盘点完成，更新/晋升了 {updated_count} 个品类与常见品牌。")
     return True
 
 
@@ -729,6 +761,7 @@ def main() -> None:
             "is_multi_channel": False,
             "status": status,
             "category": str(item.get("category") or "").strip(),
+            "brand_key": str(item.get("brand_key") or "").strip(),
             "unit_price_num": item.get("unit_price_num"),
             "unit_name": str(item.get("unit_name") or "").strip(),
             "keywords": item.get("keywords") or [],
