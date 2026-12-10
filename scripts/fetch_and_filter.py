@@ -443,6 +443,9 @@ def build_gemini_prompt(batch: List[Dict[str, Any]], baseline: Dict[str, Any]) -
   - **绝对不要把无关材质词放进 keywords！** 例如“牛奶绒四件套”是床上用品，category 填“家居床品”，keywords 只能填 `["四件套", "床品", "床上用品", "被套"]`，绝对不能包含“牛奶”！
 - 如果是需要抖音刷券/领券的，把 is_coupon 设为 true；
 - **拼单识别非常重要**：只要原帖标题里出现“【拼】、拼单、拼车、自留、车位、拼运费、一起拼”或属于需要和别人拼单购买的帖子，必须把 is_group_buy 设为 true！
+- **专属分区标记（for_him_only）**：
+  - 如果是 **游戏充值/点卡/Steam/网游礼包/主机游戏**，或者 **数码电子/电脑硬件（如内存条、固态硬盘、显卡、键鼠、手机、平板、相机、路由器、贵价耳机等）**，请**保留**它并把 `"for_him_only": true`！
+  - 其他日常用品、护肤美妆、鞋服、零食水果、猫粮、普通小家电等，把 `"for_him_only": false`。
 - 如果标题里已经明确写着“已结束/黄了/车走/无货”，把 title_says_gone 设为 true。
 - 如果帖子是外卖券，把 is_takeout 设为 true（要拉人助力的直接丢弃）。
 
@@ -464,6 +467,7 @@ def build_gemini_prompt(batch: List[Dict[str, Any]], baseline: Dict[str, Any]) -
     "tab": "daily",
     "is_group_buy": false,
     "is_takeout": false,
+    "for_him_only": false,
     "title_says_gone": false,
     "category": "水果罐头",
     "brand_key": "真心黄桃罐头",
@@ -782,6 +786,14 @@ def main() -> None:
         is_gb = bool(item.get("is_group_buy")) or any(
             kw in raw_t for kw in ("【拼】", "拼单", "拼车", "自留", "车位", "求拼")
         )
+        name_and_cat = f"{item.get('name', '')} {item.get('category', '')} {raw_t}"
+        for_him_only = bool(item.get("for_him_only")) or bool(
+            re.search(
+                r"内存条|DDR4|DDR5|固态硬盘|SSD|显卡|主板|CPU|机械键盘|游戏充值|点卡|点券|Q币|Steam|PS5|Switch|任天堂|腾讯充值|网易充值|王者荣耀|和平精英|原神|手机|平板|相机|路由器",
+                name_and_cat,
+                re.IGNORECASE,
+            )
+        )
         deal_id = f"{raw_id}_{idx}"
         new_deals.append({
             "id": deal_id,
@@ -794,6 +806,7 @@ def main() -> None:
             "tab": item.get("tab") if item.get("tab") in ("god", "daily", "coupon") else "daily",
             "is_group_buy": is_gb,
             "is_coupon": bool(item.get("is_coupon")),
+            "for_him_only": for_him_only,
             "source_type": src["source_type"],
             "is_multi_channel": False,
             "status": status,
