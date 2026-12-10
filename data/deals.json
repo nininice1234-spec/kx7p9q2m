@@ -1,7 +1,34 @@
 {
-  "updated_at": "2026-12-10T17:30:29+08:00",
-  "total_count": 0,
+  "updated_at": "2026-12-10T17:38:10+08:00",
+  "total_count": 1,
   "strictness": "medium",
   "has_douban_cookie": true,
-  "deals": []
+  "deals": [
+    {
+      "id": "db_507614829_0",
+      "raw_id": "db_507614829",
+      "name": "毕生之研唇油膜唇膏组合",
+      "total_price": "59",
+      "quantity_desc": "1套",
+      "unit_price_desc": "59元/套",
+      "discount_note": "组内日常作业价",
+      "tab": "daily",
+      "is_group_buy": true,
+      "is_multi_channel": false,
+      "status": "active",
+      "category": "美妆护肤",
+      "unit_price_num": 59.0,
+      "unit_name": "套",
+      "keywords": [
+        "毕生之研",
+        "唇油",
+        "唇膜",
+        "唇膏",
+        "护肤"
+      ],
+      "source_name": "拼组",
+      "url": "https://www.douban.com/group/topic/507614829/?_spm_id=MTkwMTQ4OTYw",
+      "active_time": "2026-12-10T17:24:00+08:00"
+    }
+  ]
 }
