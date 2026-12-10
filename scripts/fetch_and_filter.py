@@ -396,7 +396,8 @@ def build_gemini_prompt(batch: List[Dict[str, Any]], baseline: Dict[str, Any]) -
 - **keywords（品类同义词）极其重要，用于前端精准匹配“急买”**：
   - 必须是商品的**真实品类及常见叫法**！例如“悦鲜活鲜奶”的 keywords 必须包含 `["牛奶", "鲜奶", "纯牛奶", "悦鲜活"]`；“骆驼抓绒外套/硬壳”的 keywords 包含 `["冲锋衣", "外套", "抓绒"]`。
   - **绝对不要把无关材质词放进 keywords！** 例如“牛奶绒四件套”是床上用品，category 填“家居床品”，keywords 只能填 `["四件套", "床品", "床上用品", "被套"]`，绝对不能包含“牛奶”！
-- 如果是需要抖音刷券/领券的，把 is_coupon 设为 true；如果是拼单的，把 is_group_buy 设为 true。
+- 如果是需要抖音刷券/领券的，把 is_coupon 设为 true；
+- **拼单识别非常重要**：只要原帖标题里出现“【拼】、拼单、拼车、自留、车位、拼运费、一起拼”或属于需要和别人拼单购买的帖子，必须把 is_group_buy 设为 true！
 - 如果标题里已经明确写着“已结束/黄了/车走/无货”，把 title_says_gone 设为 true。
 - 如果帖子是外卖券，把 is_takeout 设为 true（要拉人助力的直接丢弃）。
 
@@ -663,6 +664,10 @@ def main() -> None:
             continue
 
         clean_price = re.sub(r"[rR元¥￥\s]", "", str(item.get("total_price") or "")).strip()
+        raw_t = src.get("raw_title", "")
+        is_gb = bool(item.get("is_group_buy")) or any(
+            kw in raw_t for kw in ("【拼】", "拼单", "拼车", "自留", "车位", "求拼")
+        )
         deal_id = f"{raw_id}_{idx}"
         new_deals.append({
             "id": deal_id,
@@ -673,8 +678,9 @@ def main() -> None:
             "unit_price_desc": str(item.get("unit_price_desc") or "").strip(),
             "discount_note": str(item.get("discount_note") or "").strip(),
             "tab": item.get("tab") if item.get("tab") in ("god", "daily", "coupon") else "daily",
-            "is_group_buy": bool(item.get("is_group_buy")),
+            "is_group_buy": is_gb,
             "is_coupon": bool(item.get("is_coupon")),
+            "source_type": src["source_type"],
             "is_multi_channel": False,
             "status": status,
             "category": str(item.get("category") or "").strip(),
