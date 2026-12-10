@@ -491,7 +491,7 @@ def discover_available_flash_models(api_key: str) -> List[str]:
                         candidates.append(name)
     except Exception:
         pass
-    return candidates
+    return candidates[:4]
 
 
 def call_gemini_batch(
@@ -514,12 +514,12 @@ def call_gemini_batch(
             f"https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model_name}:generateContent?key={api_key}"
         )
-        for attempt in range(1, 4):
+        for attempt in range(1, 3):
             try:
-                resp = requests.post(url, json=payload, timeout=50)
+                resp = requests.post(url, json=payload, timeout=30)
                 if resp.status_code in (429, 503):
-                    wait_sec = 4 * attempt
-                    print(f"  [繁忙重试 {attempt}/3] {model_name} HTTP {resp.status_code}，等待 {wait_sec} 秒...")
+                    wait_sec = 3 * attempt
+                    print(f"  [繁忙重试 {attempt}/2] {model_name} HTTP {resp.status_code}，等待 {wait_sec} 秒...")
                     time.sleep(wait_sec)
                     continue
                 if resp.status_code != 200:
