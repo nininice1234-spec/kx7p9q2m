@@ -1109,11 +1109,11 @@
         if (g.fame) metaParts.push(escapeHtml(g.fame));
         else if (!g.genre && g.level_note) metaParts.push(escapeHtml(g.level_note));
       } else {
-        // 史低全为 Steam 不再重复标；必填类型 + 是名作才标大作/佳作 + 仅万人以上≥95%神级好评才标百分比
+        // 史低全为 Steam 不再重复标；必填类型 + 是名作才标大作/佳作 + 好评率 >= 90% 才标百分比
         const genreText = g.genre || g.level_note || '';
         if (genreText) metaParts.push(escapeHtml(genreText));
         if (g.fame) metaParts.push(escapeHtml(g.fame));
-        if (g.rating_pct >= 95 && (g.rating_count || 0) >= 5000) {
+        if (g.rating_pct >= 90) {
           metaParts.push(`${g.rating_pct}%好评`);
         }
       }
