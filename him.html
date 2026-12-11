@@ -322,6 +322,20 @@
       flex-direction: column;
     }
 
+    /* 样式 A：微微浅冰蓝时间分组细栏 */
+    .time-bar {
+      padding: 5px 14px;
+      background: #F7FAFD;
+      border-top: 1px solid #EEF3F8;
+      font-size: 11px;
+      color: #8E9DAA;
+      letter-spacing: 0.3px;
+    }
+
+    .time-bar:first-child {
+      border-top: none;
+    }
+
     .deal-row {
       display: flex;
       align-items: center;
@@ -1112,6 +1126,35 @@
       `;
     }
 
+    function getTimeBucketLabel(isoStr) {
+      if (!isoStr) return '6小时以上';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return '6小时以上';
+      const diffHours = Math.max(0, (Date.now() - d.getTime()) / 3600000);
+      if (diffHours < 1) return '1小时内';
+      if (diffHours < 2) return '2小时内';
+      if (diffHours < 3) return '3小时内';
+      if (diffHours < 4) return '4小时内';
+      if (diffHours < 5) return '5小时内';
+      if (diffHours < 6) return '6小时内';
+      return '6小时以上';
+    }
+
+    function renderGroupedDeals(list, options = {}) {
+      let html = '';
+      let lastLabel = '';
+      for (const d of list) {
+        const isSunk = state.sunkIds.includes(d.id);
+        const label = isSunk ? '已沉底' : getTimeBucketLabel(d.active_time);
+        if (label !== lastLabel) {
+          html += `<div class="time-bar">${label}</div>`;
+          lastLabel = label;
+        }
+        html += renderRow(d, options);
+      }
+      return html;
+    }
+
     function renderGameRow(g, isFree) {
       const metaParts = [];
       if (isFree) {
@@ -1184,7 +1227,7 @@
             <div class="deal-list">
               ${
                 shown.length
-                  ? shown.map((d) => renderRow(d)).join('')
+                  ? renderGroupedDeals(shown)
                   : `<div class="empty-state">${state.tabSearch.god ? '没有搜到相关神价' : '最近还没有刷出破天荒的神价<br/>可以切去「日常」逛逛'}</div>`
               }
             </div>
@@ -1234,7 +1277,7 @@
             <div class="deal-list">
               ${
                 shown.length
-                  ? shown.map((d) => renderRow(d)).join('')
+                  ? renderGroupedDeals(shown)
                   : `<div class="empty-state">${state.tabSearch.urgent ? '没有搜到相关商品' : '暂时没刷到你急买的商品'}</div>`
               }
             </div>
@@ -1250,7 +1293,7 @@
             <div class="deal-list">
               ${
                 shown.length
-                  ? shown.map((d) => renderRow(d)).join('')
+                  ? renderGroupedDeals(shown)
                   : `<div class="empty-state">${q ? '没有搜到相关好价' : '暂时还没有日常好价'}</div>`
               }
             </div>
@@ -1264,7 +1307,7 @@
             <div class="deal-list">
               ${
                 shown.length
-                  ? shown.map((d) => renderRow(d)).join('')
+                  ? renderGroupedDeals(shown)
                   : `<div class="empty-state">${state.tabSearch.weibo ? '没有搜到相关微博好价' : '暂时没有微博博主的新好价'}</div>`
               }
             </div>
