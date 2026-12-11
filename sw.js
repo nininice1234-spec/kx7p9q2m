@@ -1,10 +1,6 @@
-const CACHE_NAME = 'yangmao-radar-v1';
-const STATIC_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'maimai-v2';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
-  );
   self.skipWaiting();
 });
 
@@ -18,18 +14,12 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-  // 数据文件永远优先走网络，确保看到的都是最新好价
-  if (url.pathname.includes('/data/')) {
-    event.respondWith(
-      fetch(event.request).catch(() => caches.match(event.request))
-    );
-    return;
-  }
+  if (event.request.method !== 'GET') return;
+  // 所有页面和数据永远优先拉取最新网络版本，彻底杜绝旧页面缓存问题
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-store' })
       .then((resp) => {
-        if (resp && resp.status === 200 && event.request.method === 'GET') {
+        if (resp && resp.status === 200) {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
