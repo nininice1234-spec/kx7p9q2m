@@ -788,7 +788,7 @@
       sunkIds: loadLS(STORAGE_KEYS.sunk, []),
       boughtLog: loadLS(STORAGE_KEYS.bought, []),
       hideGroupBuyInGod: loadLS(STORAGE_KEYS.hideGroupBuyInGod, false),
-      dailySearch: '',
+      tabSearch: { god: '', urgent: '', daily: '', weibo: '' },
       goneFoldOpen: false,
       menuDealId: null,
     };
@@ -894,13 +894,37 @@
             }
           );
           if (resp.status === 204) {
-            showToast('已唤醒云端机器人，约 45 秒后自动刷新');
-            setTimeout(async () => {
-              await loadData(true);
-              btn.classList.remove('spinning');
-              label.textContent = '刷新';
-              showToast('最新好价已同步');
-            }, 45000);
+            const oldUpdatedAt = state.updatedAt;
+            showToast('已唤醒云端抓取（约需 1.5~2 分钟，抓完自动刷新）');
+            let tries = 0;
+            const maxTries = 12;
+            const poll = setInterval(async () => {
+              tries++;
+              try {
+                const r = await fetch(`./data/deals.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (r.ok) {
+                  const d = await r.json();
+                  if (d.updated_at && d.updated_at !== oldUpdatedAt) {
+                    clearInterval(poll);
+                    state.deals = d.deals || [];
+                    state.updatedAt = d.updated_at;
+                    document.getElementById('updateTime').textContent = formatRelativeTime(state.updatedAt);
+                    renderAll();
+                    btn.classList.remove('spinning');
+                    label.textContent = '刷新';
+                    showToast('最新好价已同步 ✓');
+                    return;
+                  }
+                }
+              } catch {}
+              if (tries >= maxTries) {
+                clearInterval(poll);
+                await loadData(true);
+                btn.classList.remove('spinning');
+                label.textContent = '刷新';
+                showToast('已同步当前最新数据');
+              }
+            }, 15000);
             return;
           } else {
             showToast('云端唤醒失败，已先拉取当前数据');
