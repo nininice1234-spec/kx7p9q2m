@@ -980,12 +980,8 @@
         if (state.sunkIds.includes(d.id)) sunk.push(d);
         else normal.push(d);
       }
-      normal.sort((a, b) => {
-        if (!!b.is_multi_channel !== !!a.is_multi_channel) {
-          return b.is_multi_channel ? 1 : -1;
-        }
-        return (b.active_time || '').localeCompare(a.active_time || '');
-      });
+      // 100% 严格按最新顶帖/发博时间从新到旧排列，不做任何人工置顶
+      normal.sort((a, b) => (b.active_time || '').localeCompare(a.active_time || ''));
       return [...normal, ...sunk];
     }
 
