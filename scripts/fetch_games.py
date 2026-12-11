@@ -54,7 +54,7 @@ def save_json(path: Path, data: Any) -> None:
 
 
 def should_skip_update(existing: Dict[str, Any], force: bool = False) -> bool:
-    """游戏折扣每天变化不大，默认 6 小时内更新过且有新版数据就跳过，避免拖慢日常刷新。"""
+    """游戏折扣每天只更新一次：只要今天（北京时间）已经更新过且有新版数据，当天剩余所有自动/手动刷新全部直接跳过！"""
     if force:
         return False
     if existing.get("schema_version") != 2:
@@ -66,7 +66,7 @@ def should_skip_update(existing: Dict[str, Any], force: bool = False) -> bool:
         dt = datetime.fromisoformat(updated)
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=BJ_TZ)
-        if now_bj() - dt < timedelta(hours=6):
+        if dt.date() == now_bj().date():
             return True
     except Exception:
         pass
