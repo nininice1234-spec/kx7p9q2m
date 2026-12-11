@@ -54,8 +54,10 @@ def save_json(path: Path, data: Any) -> None:
 
 
 def should_skip_update(existing: Dict[str, Any], force: bool = False) -> bool:
-    """游戏折扣每天变化不大，默认 6 小时内更新过且有数据就跳过，避免拖慢日常刷新。"""
+    """游戏折扣每天变化不大，默认 6 小时内更新过且有新版数据就跳过，避免拖慢日常刷新。"""
     if force:
+        return False
+    if existing.get("schema_version") != 2:
         return False
     updated = existing.get("updated_at", "")
     if not updated or (not existing.get("freebies") and not existing.get("deals")):
@@ -370,14 +372,16 @@ def curate_games_with_gemini(
 - 如果一款游戏既不适合太太也不适合老公，或者本身质量一般，请直接丢弃（不要输出）！
 
 【三、输出要求】
-- `name`：必须翻译成玩家最熟悉的**简体中文名**（如 Civilization VI -> 文明6，Spiritfarer -> 灵魂摆渡人）。
-- `level_note`：极简一句话水平+类型鉴定（**不超过 10 个字**，如“知名3A大作”“治愈叙事神作”“策略经典神作”“硬核FPS佳作”）。
+- `name`：必须翻译成玩家最熟悉的**简体中文名**（如 Civilization VI -> 文明6，Spiritfarer -> 灵魂摆渡人，Overcooked -> 分手厨房）。
+- `genre`：**必填**，所有游戏都必须给一个简洁准确的游戏类型（2~4个字，如“模拟经营”“治愈解谜”“推理叙事”“动作冒险”“合作聚会”“卡牌构筑”“策略建造”“肉鸽动作”）。
+- `fame`：**选填（严格把关）**，只有真正出圈的头部名作才填 `"知名大作"`（如刺客信条、文明、分手厨房、双人成行、空洞骑士、大表哥等）或 `"经典佳作"`（如逆转裁判、传说之下、杀戮尖塔、纪念碑谷、INSIDE等）；名气一般的独立小游戏请务必留空字符串 `""`！
 - 仅返回合法 JSON 数组，不要多余文字：
 [
   {{
     "id": "原数据的id",
     "name": "中文游戏名",
-    "level_note": "治愈叙事神作",
+    "genre": "推理叙事",
+    "fame": "经典佳作",
     "for_her": true,
     "for_him": false
   }}
@@ -455,6 +459,8 @@ def curate_games_with_gemini(
             "discount_pct": src["discount_pct"],
             "rating_pct": src["rating_pct"],
             "rating_count": src["rating_count"],
+            "genre": (item.get("genre") or "").strip(),
+            "fame": (item.get("fame") or "").strip(),
             "level_note": (item.get("level_note") or "").strip(),
             "end_note": src.get("end_note", ""),
             "for_her": for_her,
@@ -495,6 +501,7 @@ def run_game_update(existing_games: Optional[Dict[str, Any]] = None, force: bool
         return existing
 
     result = {
+        "schema_version": 2,
         "updated_at": iso_now(),
         "freebies": out_freebies,
         "deals": out_deals,
