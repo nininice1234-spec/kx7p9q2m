@@ -1113,10 +1113,21 @@
     }
 
     function renderGameRow(g, isFree) {
-      const metaParts = [escapeHtml(g.platform || '')];
-      if (isFree && g.end_note) metaParts.push(escapeHtml(g.end_note));
-      if (!isFree && g.rating_pct) metaParts.push(`${g.rating_pct}%好评`);
-      if (g.level_note) metaParts.push(escapeHtml(g.level_note));
+      const metaParts = [];
+      if (isFree) {
+        if (g.platform) metaParts.push(escapeHtml(g.platform));
+        if (g.end_note) metaParts.push(escapeHtml(g.end_note));
+        if (g.genre) metaParts.push(escapeHtml(g.genre));
+        if (g.fame) metaParts.push(escapeHtml(g.fame));
+        else if (!g.genre && g.level_note) metaParts.push(escapeHtml(g.level_note));
+      } else {
+        const genreText = g.genre || g.level_note || '';
+        if (genreText) metaParts.push(escapeHtml(genreText));
+        if (g.fame) metaParts.push(escapeHtml(g.fame));
+        if (g.rating_pct >= 95 && (g.rating_count || 0) >= 5000) {
+          metaParts.push(`${g.rating_pct}%好评`);
+        }
+      }
 
       const priceHtml = isFree
         ? '<div class="price-main"><span class="price-num" style="font-size:15px">免费</span></div>'
@@ -1261,7 +1272,7 @@
       } else if (state.activeTab === 'game') {
         const gq = (state.tabSearch.game || '').trim().toLowerCase();
         const shownDeals = gq
-          ? myGameDeals.filter((g) => `${g.name} ${g.level_note} ${g.platform}`.toLowerCase().includes(gq))
+          ? myGameDeals.filter((g) => `${g.name} ${g.genre || ''} ${g.fame || ''} ${g.level_note || ''}`.toLowerCase().includes(gq))
           : myGameDeals;
         html += `
           <section class="sheet-card mint">
