@@ -1063,6 +1063,28 @@
       `;
     }
 
+    function filterByQuery(list, q) {
+      const kw = (q || '').trim().toLowerCase();
+      if (!kw) return list;
+      return list.filter((d) =>
+        `${d.name} ${d.category} ${(d.keywords || []).join(' ')} ${d.source_name}`
+          .toLowerCase()
+          .includes(kw)
+      );
+    }
+
+    function renderSearchBox(tabKey) {
+      const val = state.tabSearch[tabKey] || '';
+      return `
+        <div class="card-input-area">
+          <div class="input-row">
+            <input class="text-input" id="search-${tabKey}" value="${escapeHtml(val)}" placeholder="🔍 搜索..." oninput="onTabSearch('${tabKey}', this.value)" />
+            ${val ? `<button class="primary-btn" onclick="onTabSearch('${tabKey}', '')">清除</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
     function renderAll() {
       const buckets = getFilteredBuckets();
 
@@ -1076,9 +1098,10 @@
 
       if (state.activeTab === 'god') {
         const gbCount = buckets.godActive.filter((d) => d.is_group_buy).length;
-        const shown = state.hideGroupBuyInGod
+        const baseList = state.hideGroupBuyInGod
           ? buckets.godActive.filter((d) => !d.is_group_buy)
           : buckets.godActive;
+        const shown = filterByQuery(baseList, state.tabSearch.god);
 
         if (gbCount > 0) {
           html += `
@@ -1092,11 +1115,12 @@
 
         html += `
           <section class="sheet-card rose">
+            ${renderSearchBox('god')}
             <div class="deal-list">
               ${
                 shown.length
                   ? shown.map((d) => renderRow(d)).join('')
-                  : '<div class="empty-state">最近还没有刷出破天荒的神价<br/>可以切去「日常」逛逛</div>'
+                  : `<div class="empty-state">${state.tabSearch.god ? '没有搜到相关神价' : '最近还没有刷出破天荒的神价<br/>可以切去「日常」逛逛'}</div>`
               }
             </div>
             ${
@@ -1117,11 +1141,12 @@
           </section>
         `;
       } else if (state.activeTab === 'urgent') {
+        const shown = filterByQuery(buckets.urgentActive, state.tabSearch.urgent);
         html += `
           <section class="sheet-card yellow">
             <div class="card-input-area">
               <div class="input-row">
-                <input class="text-input" id="urgentInput" aria-label="添加急买商品" onkeydown="if(event.key==='Enter')addUrgent()" />
+                <input class="text-input" id="urgentInput" placeholder="添加急买商品（如：内存条）" onkeydown="if(event.key==='Enter')addUrgent()" />
                 <button class="primary-btn" onclick="addUrgent()">加</button>
               </div>
               <div class="chips-wrap">
@@ -1133,37 +1158,30 @@
                             `<span class="chip">${escapeHtml(item)}<button onclick="removeUrgent('${escapeHtml(item)}')">×</button></span>`
                         )
                         .join('')
-                    : '<span style="font-size:12px;color:var(--text-muted)">上面添加 1~3 样近期急着买的东西</span>'
+                    : '<span style="font-size:12px;color:var(--text-muted)">上面添加近期急着买的东西</span>'
                 }
+              </div>
+              <div class="input-row" style="margin-bottom:4px">
+                <input class="text-input" id="search-urgent" value="${escapeHtml(state.tabSearch.urgent)}" placeholder="🔍 在急买结果里搜索..." oninput="onTabSearch('urgent', this.value)" />
+                ${state.tabSearch.urgent ? '<button class="primary-btn" onclick="onTabSearch(\'urgent\', \'\')">清除</button>' : ''}
               </div>
             </div>
             <div class="deal-list">
               ${
-                buckets.urgentActive.length
-                  ? buckets.urgentActive.map((d) => renderRow(d)).join('')
-                  : '<div class="empty-state">暂时没刷到你急买的商品</div>'
+                shown.length
+                  ? shown.map((d) => renderRow(d)).join('')
+                  : `<div class="empty-state">${state.tabSearch.urgent ? '没有搜到相关商品' : '暂时没刷到你急买的商品'}</div>`
               }
             </div>
           </section>
         `;
       } else if (state.activeTab === 'daily') {
-        const q = state.dailySearch.trim().toLowerCase();
-        const shown = q
-          ? buckets.allActive.filter((d) =>
-              `${d.name} ${d.category} ${(d.keywords || []).join(' ')} ${d.source_name}`
-                .toLowerCase()
-                .includes(q)
-            )
-          : buckets.dailyActive;
+        const q = (state.tabSearch.daily || '').trim();
+        const shown = q ? filterByQuery(buckets.allActive, q) : buckets.dailyActive;
 
         html += `
           <section class="sheet-card blue">
-            <div class="card-input-area">
-              <div class="input-row">
-                <input class="text-input" id="dailySearchInput" aria-label="搜索日常好价" value="${escapeHtml(state.dailySearch)}" oninput="onDailySearch(this.value)" />
-                ${q ? '<button class="primary-btn" onclick="onDailySearch(\'\')">清除</button>' : ''}
-              </div>
-            </div>
+            ${renderSearchBox('daily')}
             <div class="deal-list">
               ${
                 shown.length
@@ -1173,26 +1191,16 @@
             </div>
           </section>
         `;
-      } else if (state.activeTab === 'coupon') {
-        html += `
-          <section class="sheet-card mint">
-            <div class="deal-list">
-              ${
-                buckets.couponActive.length
-                  ? buckets.couponActive.map((d) => renderRow(d)).join('')
-                  : '<div class="empty-state">暂时没有刷券类好价</div>'
-              }
-            </div>
-          </section>
-        `;
       } else if (state.activeTab === 'weibo') {
+        const shown = filterByQuery(buckets.weiboActive, state.tabSearch.weibo);
         html += `
           <section class="sheet-card lavender">
+            ${renderSearchBox('weibo')}
             <div class="deal-list">
               ${
-                buckets.weiboActive.length
-                  ? buckets.weiboActive.map((d) => renderRow(d)).join('')
-                  : '<div class="empty-state">暂时没有微博博主的新好价</div>'
+                shown.length
+                  ? shown.map((d) => renderRow(d)).join('')
+                  : `<div class="empty-state">${state.tabSearch.weibo ? '没有搜到相关微博好价' : '暂时没有微博博主的新好价'}</div>`
               }
             </div>
           </section>
@@ -1213,10 +1221,10 @@
       renderAll();
     }
 
-    function onDailySearch(val) {
-      state.dailySearch = val;
+    function onTabSearch(tabKey, val) {
+      state.tabSearch[tabKey] = val;
       renderAll();
-      const input = document.getElementById('dailySearchInput');
+      const input = document.getElementById(`search-${tabKey}`);
       if (input) {
         input.focus();
         input.setSelectionRange(val.length, val.length);
