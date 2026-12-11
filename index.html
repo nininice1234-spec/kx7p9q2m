@@ -1106,17 +1106,13 @@
         if (g.platform) metaParts.push(escapeHtml(g.platform));
         if (g.end_note) metaParts.push(escapeHtml(g.end_note));
         if (g.genre) metaParts.push(escapeHtml(g.genre));
-        if (g.fame) metaParts.push(`<span style="font-weight:600;color:#687787">${escapeHtml(g.fame)}</span>`);
+        if (g.fame) metaParts.push(escapeHtml(g.fame));
         else if (!g.genre && g.level_note) metaParts.push(escapeHtml(g.level_note));
       } else {
-        // 精选史低最多只显示 2 项，绝不眼花：
-        // 1) 有大作/佳作：类型 · 稍微加粗的大作/佳作（不再写好评）
-        // 2) 普通游戏但 >=90% 好评：类型 · XX%好评
-        // 3) 其余：只写类型
         const genreText = g.genre || g.level_note || '';
         if (genreText) metaParts.push(escapeHtml(genreText));
         if (g.fame) {
-          metaParts.push(`<span style="font-weight:600;color:#687787">${escapeHtml(g.fame)}</span>`);
+          metaParts.push(escapeHtml(g.fame));
         } else if (g.rating_pct >= 90) {
           metaParts.push(`${g.rating_pct}%好评`);
         }
