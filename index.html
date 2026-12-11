@@ -113,11 +113,13 @@
       to { transform: rotate(360deg); }
     }
 
-    /* 顶部悬浮纯白胶囊标签栏（5个标签紧凑排一排） */
+    /* 顶部悬浮纯白胶囊标签栏（前5个舒展排满，往左轻拨滑出第6个“游戏”） */
     .tabs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      display: flex;
       gap: 3px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
       background: var(--surface);
       padding: 4px;
       border-radius: 999px;
@@ -125,7 +127,13 @@
       margin-bottom: 14px;
     }
 
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
     .tab-btn {
+      flex: 0 0 calc((100% - 12px) / 5);
+      min-width: 64px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -138,6 +146,7 @@
       font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.18s ease;
     }
 
@@ -171,6 +180,11 @@
       box-shadow: 0 3px 10px rgba(155, 138, 217, 0.35);
     }
 
+    .tab-btn.active[data-tab="game"] {
+      background: #64A6BD;
+      box-shadow: 0 3px 10px rgba(100, 166, 189, 0.35);
+    }
+
     .tab-count {
       font-size: 10.5px;
       opacity: 0.75;
@@ -195,6 +209,26 @@
     .sheet-card.blue { border-top-color: #9CC0F2; }
     .sheet-card.mint { border-top-color: #9DD1B8; }
     .sheet-card.lavender { border-top-color: #BEB2EA; }
+    .sheet-card.cyan { border-top-color: #93C9DB; }
+
+    .game-section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .game-section-bar.free {
+      background: #EBF7F4;
+      color: #367867;
+    }
+
+    .game-section-bar.low {
+      background: #EEF6FB;
+      color: #3E738E;
+    }
 
     .god-toolbar {
       display: flex;
@@ -695,6 +729,9 @@
       <button class="tab-btn" data-tab="weibo" onclick="switchTab('weibo')">
         <span>微博</span><span class="tab-count" id="cnt-weibo">0</span>
       </button>
+      <button class="tab-btn" data-tab="game" onclick="switchTab('game')">
+        <span>游戏</span><span class="tab-count" id="cnt-game">0</span>
+      </button>
     </nav>
 
     <main id="mainContainer"></main>
@@ -784,6 +821,7 @@
     const state = {
       activeTab: 'god',
       deals: [],
+      games: { updated_at: '', freebies: [], deals: [] },
       updatedAt: '',
       baseline: { items: {} },
       urgentList: loadLS(STORAGE_KEYS.urgent, ['牛奶', '冲锋衣']),
@@ -857,6 +895,7 @@
         if (dealsResp.ok) {
           const data = await dealsResp.json();
           state.deals = data.deals || [];
+          state.games = data.games || { updated_at: '', freebies: [], deals: [] };
           state.updatedAt = data.updated_at || '';
         }
         if (baseResp && baseResp.ok) {
@@ -910,6 +949,7 @@
                   if (d.updated_at && d.updated_at !== oldUpdatedAt) {
                     clearInterval(poll);
                     state.deals = d.deals || [];
+                    state.games = d.games || { updated_at: '', freebies: [], deals: [] };
                     state.updatedAt = d.updated_at;
                     document.getElementById('updateTime').textContent = formatRelativeTime(state.updatedAt);
                     renderAll();
@@ -1060,14 +1100,40 @@
       `;
     }
 
+    function renderGameRow(g, isFree) {
+      const metaParts = [escapeHtml(g.platform || '')];
+      if (isFree && g.end_note) metaParts.push(escapeHtml(g.end_note));
+      if (!isFree && g.rating_pct) metaParts.push(`${g.rating_pct}%好评`);
+      if (g.level_note) metaParts.push(escapeHtml(g.level_note));
+
+      const priceHtml = isFree
+        ? '<div class="price-main"><span class="price-num" style="font-size:15px">免费</span></div>'
+        : `<div class="price-main"><span class="price-yen">¥</span><span class="price-num">${escapeHtml(g.price_cny)}</span></div>${g.discount_pct ? `<div class="price-sub">-${g.discount_pct}%</div>` : ''}`;
+
+      return `
+        <div class="deal-row">
+          <a class="deal-link" href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer">
+            <div class="deal-left">
+              <div class="deal-name">${escapeHtml(g.name)}</div>
+              <div class="deal-meta">${metaParts.filter(Boolean).join(' · ')}</div>
+            </div>
+            <div class="price-block">${priceHtml}</div>
+          </a>
+        </div>
+      `;
+    }
+
     function renderAll() {
       const buckets = getFilteredBuckets();
+      const myFreebies = (state.games.freebies || []).filter((g) => g.for_her !== false);
+      const myGameDeals = (state.games.deals || []).filter((g) => g.for_her === true);
 
       document.getElementById('cnt-god').textContent = buckets.godActive.length;
       document.getElementById('cnt-urgent').textContent = buckets.urgentActive.length;
       document.getElementById('cnt-daily').textContent = buckets.dailyActive.length;
       document.getElementById('cnt-coupon').textContent = buckets.couponActive.length;
       document.getElementById('cnt-weibo').textContent = buckets.weiboActive.length;
+      document.getElementById('cnt-game').textContent = myFreebies.length + myGameDeals.length;
 
       const container = document.getElementById('mainContainer');
       let html = '';
@@ -1191,6 +1257,35 @@
                 buckets.weiboActive.length
                   ? buckets.weiboActive.map((d) => renderRow(d)).join('')
                   : '<div class="empty-state">暂时没有微博博主的新好价</div>'
+              }
+            </div>
+          </section>
+        `;
+      } else if (state.activeTab === 'game') {
+        html += `
+          <section class="sheet-card mint">
+            <div class="game-section-bar free">
+              <span>• 喜加一（Steam / Epic 免费领）</span>
+              <span>${myFreebies.length} 款</span>
+            </div>
+            <div class="deal-list">
+              ${
+                myFreebies.length
+                  ? myFreebies.map((g) => renderGameRow(g, true)).join('')
+                  : '<div class="empty-state">目前暂无值得领的免费大作</div>'
+              }
+            </div>
+          </section>
+          <section class="sheet-card cyan">
+            <div class="game-section-bar low">
+              <span>• 精选史低（100元内高口碑）</span>
+              <span>${myGameDeals.length} 款</span>
+            </div>
+            <div class="deal-list">
+              ${
+                myGameDeals.length
+                  ? myGameDeals.map((g) => renderGameRow(g, false)).join('')
+                  : '<div class="empty-state">暂时没有新史低，点右上角刷新试试</div>'
               }
             </div>
           </section>
