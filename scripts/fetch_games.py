@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 买买小袋 & 省钱小盒 - 游戏「喜加一 + 精选史低」抓取与 AI 鉴赏模块
-100% 0元免费、免Cookie、官方公开接口（Epic 官方 + Steam 官方国区人民币价 + CheapShark 评分/折扣）。
+100% 0元免费、免Cookie、直连 Epic 官方 & Steam 官方国区商店接口！
 """
 
 import json
@@ -13,8 +13,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
+from bs4 import BeautifulSoup
 
-import config
 from fetch_and_filter import discover_available_flash_models
 
 BJ_TZ = timezone(timedelta(hours=8))
@@ -72,11 +72,11 @@ def should_skip_update(existing: Dict[str, Any], force: bool = False) -> bool:
 
 
 # =====================================================================
-# 1. Epic 官方免费喜加一（国区中文）
+# 1. Epic 官方免费喜加一（US 区防国区锁区隐藏 + zh-CN 中文名）
 # =====================================================================
 def fetch_epic_freebies() -> List[Dict[str, Any]]:
     url = "https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions"
-    params = {"locale": "zh-CN", "country": "CN", "allowCountries": "CN"}
+    params = {"locale": "zh-CN", "country": "US", "allowCountries": "US"}
     results: List[Dict[str, Any]] = []
     try:
         resp = requests.get(url, params=params, headers=HEADERS, timeout=15)
@@ -91,29 +91,37 @@ def fetch_epic_freebies() -> List[Dict[str, Any]]:
         )
         now_utc = datetime.now(timezone.utc)
         for el in elements:
-            promos = el.get("promotions") or {}
-            offers_groups = promos.get("promotionalOffers") or []
-            active_end = None
-            for grp in offers_groups:
-                for off in grp.get("promotionalOffers") or []:
-                    disc = (off.get("discountSetting") or {}).get("discountPercentage")
-                    if disc != 0:
-                        continue
-                    try:
-                        s_dt = datetime.fromisoformat(off["startDate"].replace("Z", "+00:00"))
-                        e_dt = datetime.fromisoformat(off["endDate"].replace("Z", "+00:00"))
-                        if s_dt <= now_utc <= e_dt:
-                            active_end = e_dt.astimezone(BJ_TZ)
-                            break
-                    except Exception:
-                        continue
-                if active_end:
-                    break
-
-            if not active_end:
+            title = (el.get("title") or "").strip()
+            if not title or "mystery game" in title.lower():
                 continue
 
-            title = (el.get("title") or "").strip()
+            tp = (el.get("price") or {}).get("totalPrice") or {}
+            disc_price = tp.get("discountPrice")
+            promos = el.get("promotions") or {}
+            offers_groups = promos.get("promotionalOffers") or []
+
+            active_end = None
+            is_free_promo = False
+            for grp in offers_groups:
+                for off in grp.get("promotionalOffers") or []:
+                    disc_pct = (off.get("discountSetting") or {}).get("discountPercentage")
+                    if disc_pct == 0 or disc_price == 0:
+                        try:
+                            s_dt = datetime.fromisoformat(off["startDate"].replace("Z", "+00:00"))
+                            e_dt = datetime.fromisoformat(off["endDate"].replace("Z", "+00:00"))
+                            if s_dt <= now_utc <= e_dt:
+                                active_end = e_dt.astimezone(BJ_TZ)
+                                is_free_promo = True
+                                break
+                        except Exception:
+                            if disc_price == 0:
+                                is_free_promo = True
+                if is_free_promo:
+                    break
+
+            if not is_free_promo:
+                continue
+
             slug = (
                 el.get("productSlug")
                 or (el.get("catalogNs", {}).get("mappings") or [{}])[0].get("pageSlug")
@@ -125,20 +133,17 @@ def fetch_epic_freebies() -> List[Dict[str, Any]]:
                 if slug
                 else "https://store.epicgames.com/zh-CN/free-games"
             )
-            orig_price = (el.get("price", {}).get("totalPrice", {}).get("fmtPrice") or {}).get(
-                "originalPrice", ""
-            )
+            end_note = f"{active_end.month}月{active_end.day}日截止" if active_end else "限时免费"
             results.append({
                 "id": f"epic_{el.get('id', slug or title)}",
                 "raw_title": title,
                 "platform": "Epic",
                 "type": "freebie",
                 "price_cny": 0,
-                "original_price": orig_price,
                 "discount_pct": 100,
                 "rating_pct": None,
                 "rating_count": None,
-                "end_note": f"{active_end.month}月{active_end.day}日截止",
+                "end_note": end_note,
                 "url": game_url,
             })
         print(f"  [Epic喜加一] 抓到 {len(results)} 款正在免费送")
@@ -148,165 +153,182 @@ def fetch_epic_freebies() -> List[Dict[str, Any]]:
 
 
 # =====================================================================
-# 2. Steam 喜加一 & 高口碑深度折扣（CheapShark + Steam 国区人民币价）
+# 2. Steam 官方国区商店搜索接口（直出中文名 + 准确人民币价 + 评测数与好评率）
 # =====================================================================
-def fetch_steam_cny_prices(app_ids: List[str]) -> Dict[str, Dict[str, Any]]:
-    """批量向 Steam 官方国区接口查询准确人民币价格与折扣。"""
-    prices: Dict[str, Dict[str, Any]] = {}
-    if not app_ids:
-        return prices
-    # 每次最多查 40 个 appid
-    for i in range(0, len(app_ids), 40):
-        chunk = app_ids[i : i + 40]
-        try:
-            resp = requests.get(
-                "https://store.steampowered.com/api/appdetails",
-                params={
-                    "appids": ",".join(chunk),
-                    "cc": "cn",
-                    "l": "schinese",
-                    "filters": "price_overview",
-                },
-                headers=HEADERS,
-                timeout=18,
-            )
-            if resp.status_code != 200:
-                continue
-            data = resp.json()
-            for aid, info in data.items():
-                if not isinstance(info, dict) or not info.get("success"):
-                    continue
-                po = (info.get("data") or {}).get("price_overview")
-                if po:
-                    prices[str(aid)] = {
-                        "price_cny": round(po.get("final", 0) / 100, 1),
-                        "orig_cny": round(po.get("initial", 0) / 100, 1),
-                        "discount_pct": int(po.get("discount_percent", 0)),
-                    }
-        except Exception as e:
-            print(f"  [Steam国区查价跳过] {e}")
-        time.sleep(0.5)
-    return prices
+def parse_steam_search_html(html: str) -> List[Dict[str, Any]]:
+    soup = BeautifulSoup(html, "html.parser")
+    items: List[Dict[str, Any]] = []
+    for row in soup.select("a.search_result_row"):
+        appid = (row.get("data-ds-appid") or "").split(",")[0].strip()
+        if not appid or not appid.isdigit():
+            continue
+        title_el = row.select_one(".title")
+        title = title_el.get_text(strip=True) if title_el else ""
+        if not title:
+            continue
+
+        # 折扣百分比
+        disc_el = row.select_one(".discount_pct")
+        disc_pct = 0
+        if disc_el:
+            m_d = re.search(r"(\d+)%", disc_el.get_text(strip=True))
+            if m_d:
+                disc_pct = int(m_d.group(1))
+
+        # 国区人民币现价
+        price_el = row.select_one(".discount_final_price")
+        price_cny = None
+        if price_el:
+            p_txt = price_el.get_text(strip=True)
+            if "免费" in p_txt or "Free" in p_txt:
+                price_cny = 0.0
+            else:
+                m_p = re.search(r"([\d,.]+)", p_txt)
+                if m_p:
+                    try:
+                        price_cny = float(m_p.group(1).replace(",", ""))
+                    except Exception:
+                        pass
+
+        # 评价总数与好评率（从 tooltip 里提取）
+        rev_el = row.select_one(".search_review_summary")
+        rating_pct = None
+        rating_count = None
+        if rev_el:
+            tip = rev_el.get("data-tooltip-html") or ""
+            m_pct = re.search(r"(\d+)%", tip)
+            if m_pct:
+                rating_pct = int(m_pct.group(1))
+            # 匹配中文 "12,345 篇用户评测" 或英文 "12,345 user reviews"
+            m_cnt = re.search(r"([\d,]+)\s*(?:篇|user)", tip)
+            if m_cnt:
+                try:
+                    rating_count = int(m_cnt.group(1).replace(",", ""))
+                except Exception:
+                    pass
+
+        items.append({
+            "appid": appid,
+            "raw_title": title,
+            "price_cny": price_cny,
+            "discount_pct": disc_pct,
+            "rating_pct": rating_pct,
+            "rating_count": rating_count,
+            "url": f"https://store.steampowered.com/app/{appid}/",
+        })
+    return items
 
 
 def fetch_steam_freebies_and_deals() -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     freebies: List[Dict[str, Any]] = []
     candidates: List[Dict[str, Any]] = []
+    seen = set()
 
-    # A. Steam 限时免费送（100% 折扣）
+    # A. Steam 限时免费（100% 折扣）
     try:
         resp = requests.get(
-            "https://www.cheapshark.com/api/1.0/deals",
-            params={"storeID": "1", "onSale": "1", "upperPrice": "0", "pageSize": "15"},
+            "https://store.steampowered.com/search/results/",
+            params={
+                "query": "",
+                "start": 0,
+                "count": 30,
+                "maxprice": "free",
+                "specials": 1,
+                "category1": 998,
+                "cc": "cn",
+                "l": "schinese",
+                "infinite": 1,
+            },
             headers=HEADERS,
-            timeout=15,
+            timeout=18,
         )
         if resp.status_code == 200:
-            for item in resp.json():
-                aid = str(item.get("steamAppID") or "").strip()
-                if not aid:
-                    continue
-                rc = int(item.get("steamRatingCount") or 0)
-                rp = int(item.get("steamRatingPercent") or 0)
-                if rc < 200 or rp < 70:
-                    continue
-                freebies.append({
-                    "id": f"steam_free_{aid}",
-                    "raw_title": (item.get("title") or "").strip(),
-                    "platform": "Steam",
-                    "type": "freebie",
-                    "price_cny": 0,
-                    "original_price": f"${item.get('normalPrice', '')}",
-                    "discount_pct": 100,
-                    "rating_pct": rp,
-                    "rating_count": rc,
-                    "end_note": "限时免费",
-                    "url": f"https://store.steampowered.com/app/{aid}/",
-                })
+            rows = parse_steam_search_html(resp.json().get("results_html", ""))
+            for r in rows:
+                if r["discount_pct"] == 100 or r["price_cny"] == 0:
+                    rc = r["rating_count"] or 0
+                    rp = r["rating_pct"] or 0
+                    if rc >= 100 and rp >= 70:
+                        freebies.append({
+                            "id": f"steam_free_{r['appid']}",
+                            "raw_title": r["raw_title"],
+                            "platform": "Steam",
+                            "type": "freebie",
+                            "price_cny": 0,
+                            "discount_pct": 100,
+                            "rating_pct": rp,
+                            "rating_count": rc,
+                            "end_note": "限时免费",
+                            "url": r["url"],
+                        })
         print(f"  [Steam喜加一] 抓到 {len(freebies)} 款限时免费")
     except Exception as e:
         print(f"  [Steam喜加一跳过] {e}")
 
-    # B. Steam 高口碑深度折扣/史低候选（评价人数 >= 1000，好评率 >= 80%，折扣 >= 50%）
-    seen_aids = set()
-    raw_deals: List[Dict[str, Any]] = []
-    for sort_by in ("DealRating", "Savings"):
+    # B. Steam 热门深度折扣/史低候选（热销特惠前 100 + 好评特惠前 100）
+    for sort_filter in ("topsellers", ""):
         try:
+            params = {
+                "query": "",
+                "start": 0,
+                "count": 100,
+                "specials": 1,
+                "category1": 998,  # 仅游戏本体
+                "cc": "cn",
+                "l": "schinese",
+                "infinite": 1,
+            }
+            if sort_filter:
+                params["filter"] = sort_filter
+            else:
+                params["sort_by"] = "Reviews_DESC"
+
             resp = requests.get(
-                "https://www.cheapshark.com/api/1.0/deals",
-                params={
-                    "storeID": "1",
-                    "onSale": "1",
-                    "upperPrice": "25",
-                    "steamRating": "80",
-                    "sortBy": sort_by,
-                    "pageSize": "60",
-                },
+                "https://store.steampowered.com/search/results/",
+                params=params,
                 headers=HEADERS,
-                timeout=15,
+                timeout=18,
             )
             if resp.status_code != 200:
                 continue
-            for item in resp.json():
-                aid = str(item.get("steamAppID") or "").strip()
-                if not aid or aid in seen_aids:
+            rows = parse_steam_search_html(resp.json().get("results_html", ""))
+            for r in rows:
+                aid = r["appid"]
+                if aid in seen:
                     continue
-                rc = int(item.get("steamRatingCount") or 0)
-                rp = int(item.get("steamRatingPercent") or 0)
-                sav = float(item.get("savings") or 0)
-                sp = float(item.get("salePrice") or 0)
-                if sp <= 0 or rc < 1000 or rp < 80 or sav < 50:
+                p = r["price_cny"]
+                disc = r["discount_pct"]
+                rc = r["rating_count"] or 0
+                rp = r["rating_pct"] or 0
+                # 硬门槛：1~150元、折扣>=50%、评测>=1000人、好评率>=80%
+                if p is None or p <= 0 or p > 150:
                     continue
-                seen_aids.add(aid)
-                raw_deals.append({
-                    "aid": aid,
-                    "raw_title": (item.get("title") or "").strip(),
+                if disc < 50 or rc < 1000 or rp < 80:
+                    continue
+                seen.add(aid)
+                candidates.append({
+                    "id": f"steam_{aid}",
+                    "raw_title": r["raw_title"],
+                    "platform": "Steam",
+                    "type": "deal",
+                    "price_cny": int(p) if p == int(p) else round(p, 1),
+                    "discount_pct": disc,
                     "rating_pct": rp,
                     "rating_count": rc,
-                    "savings": int(round(sav)),
-                    "usd_sale": sp,
-                    "deal_rating": float(item.get("dealRating") or 0),
+                    "url": r["url"],
                 })
         except Exception as e:
-            print(f"  [Steam折扣抓取跳过] {sort_by}: {e}")
+            print(f"  [Steam特惠抓取跳过] {e}")
 
-    # 按综合评分和口碑排序，取前 65 款查 Steam 官方国区人民币价
-    raw_deals.sort(key=lambda x: (x["deal_rating"], x["rating_count"]), reverse=True)
-    raw_deals = raw_deals[:65]
-
-    cny_map = fetch_steam_cny_prices([d["aid"] for d in raw_deals])
-    for d in raw_deals:
-        cny_info = cny_map.get(d["aid"])
-        if cny_info:
-            price_cny = cny_info["price_cny"]
-            disc = cny_info["discount_pct"] or d["savings"]
-        else:
-            # 兜底估算人民币价
-            price_cny = round(d["usd_sale"] * 5.2, 1)
-            disc = d["savings"]
-
-        # 超过 150 元直接不要（太太上限 100，老公上限 150）
-        if price_cny <= 0 or price_cny > 150:
-            continue
-
-        candidates.append({
-            "id": f"steam_{d['aid']}",
-            "raw_title": d["raw_title"],
-            "platform": "Steam",
-            "type": "deal",
-            "price_cny": int(price_cny) if price_cny == int(price_cny) else price_cny,
-            "discount_pct": disc,
-            "rating_pct": d["rating_pct"],
-            "rating_count": d["rating_count"],
-            "url": f"https://store.steampowered.com/app/{d['aid']}/",
-        })
-
-    print(f"  [Steam史低候选] 筛出 {len(candidates)} 款（>=1000评, >=80%好评, <=150元）")
+    # 按折扣力度与好评热度综合排序，取前 65 款交给 AI 精挑细选
+    candidates.sort(key=lambda x: (x["discount_pct"] >= 70, x["rating_pct"], x["rating_count"]), reverse=True)
+    candidates = candidates[:65]
+    print(f"  [Steam史低候选] 筛出 {len(candidates)} 款（>=1000评, >=80%好评, >=50%折扣, <=150元）")
     return freebies, candidates
 
 
 # =====================================================================
-# 3. Gemini AI 游戏买手（翻中文名 + 水平鉴定 + 太太/老公双轨口味筛选）
+# 3. Gemini AI 游戏买手（中文名校对 + 水平鉴定 + 太太/老公双轨口味筛选）
 # =====================================================================
 def curate_games_with_gemini(
     freebies: List[Dict[str, Any]],
@@ -331,21 +353,21 @@ def curate_games_with_gemini(
         for g in all_items
     ]
 
-    prompt = f"""你是一位资深单机游戏买手，非常懂 Steam 和 Epic 平台的所有知名游戏。请帮我和我老公筛选这份“喜加一 & 史低精选”清单。
+    prompt = f"""你是一位资深单机游戏买手，非常懂 Steam 和 Epic 平台的所有知名游戏。请帮我和我老公筛选这份“喜加一 & 精选史低”清单。
 
 【一、喜加一（type="freebie"）筛选规则】
-- 只要是知名大作、高分佳作或正经好玩的游戏（例如《文明6》《双人成行》等），不管什么类型，**都保留**，并且 for_her 和 for_him 都设为 true！
+- 只要是知名大作、高分佳作或正经好玩的游戏（例如《文明6》《双人成行》《碧海黑帆》等），不管什么类型，**都保留**，并且 for_her 和 for_him 都设为 true！
 - 只有充数的垃圾小游戏/差评凑数作才丢弃。
 
 【二、史低游戏（type="deal"）双轨筛选规则】
 1. **太太（for_her）**：
    - 价格必须 **<= 100 元**（超过 100 元 for_her 必须为 false）。
    - 做“减法”：只排除 **高难度动作/魂类受苦、枪战射击（FPS/TPS）、纯PVP打架竞技、血腥恐怖**！
-   - 其余所有高口碑佳作都保留（比如剧情RPG、模拟经营、治愈慢生活、解谜推理、策略、互动叙事、像《灵魂摆渡人》《接线员》《古剑奇谭》《模拟人生》《蜡笔小新》《文明》这类统统保留）。
+   - 其余所有高口碑佳作都保留（剧情RPG、模拟经营、治愈慢生活、解谜推理、策略、互动叙事、像《灵魂摆渡人》《接线员》《古剑奇谭》《模拟人生》《蜡笔小新》《文明》这类统统保留）。
 2. **老公（for_him）**：
    - 价格 **<= 150 元**。
    - 玩瓦罗兰特和英雄联盟的工科男生口味：排除纯古风言情RPG、恋爱相亲、慢节奏治愈种田/模拟人生类；保留 FPS 射击、3A 动作大作、策略竞技、联机开黑、硬核生存建造、肉鸽爽游等高口碑作品！
-- 如果一款游戏既不适合太太也不适合老公，或者本身名气太低/质量一般，请直接丢弃（不要输出）！
+- 如果一款游戏既不适合太太也不适合老公，或者本身质量一般，请直接丢弃（不要输出）！
 
 【三、输出要求】
 - `name`：必须翻译成玩家最熟悉的**简体中文名**（如 Civilization VI -> 文明6，Spiritfarer -> 灵魂摆渡人）。
@@ -418,7 +440,6 @@ def curate_games_with_gemini(
             continue
         for_her = bool(item.get("for_her"))
         for_him = bool(item.get("for_him"))
-        # 严格兜底价格上限
         if src["type"] == "deal" and src["price_cny"] > 100:
             for_her = False
         if src["type"] == "deal" and src["price_cny"] > 150:
@@ -445,7 +466,6 @@ def curate_games_with_gemini(
         else:
             out_deals.append(entry)
 
-    # 史低按好评率与热度排序
     out_deals.sort(key=lambda x: ((x.get("rating_pct") or 0), (x.get("rating_count") or 0)), reverse=True)
     return out_freebies, out_deals
 
