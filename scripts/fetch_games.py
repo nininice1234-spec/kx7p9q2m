@@ -451,6 +451,9 @@ def curate_games_with_gemini(
         if not for_her and not for_him:
             continue
 
+        g_genre = (item.get("genre") or "").strip()
+        g_fame = (item.get("fame") or "").strip()
+        g_note = " · ".join([x for x in (g_genre, g_fame) if x])
         entry = {
             "id": src["id"],
             "name": (item.get("name") or src["raw_title"]).strip(),
@@ -459,9 +462,9 @@ def curate_games_with_gemini(
             "discount_pct": src["discount_pct"],
             "rating_pct": src["rating_pct"],
             "rating_count": src["rating_count"],
-            "genre": (item.get("genre") or "").strip(),
-            "fame": (item.get("fame") or "").strip(),
-            "level_note": (item.get("level_note") or "").strip(),
+            "genre": g_genre,
+            "fame": g_fame,
+            "level_note": g_note,
             "end_note": src.get("end_note", ""),
             "for_her": for_her,
             "for_him": for_him,
