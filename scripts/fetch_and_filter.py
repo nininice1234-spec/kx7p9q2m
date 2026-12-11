@@ -847,12 +847,21 @@ def main() -> None:
     if update_daily_baseline_if_needed(merged, baseline):
         save_json(BASELINE_FILE, baseline)
 
+    # 7. 更新游戏「喜加一 & 精选史低」（内置 6 小时冷却，不拖慢日常刷新）
+    games_data = old_data.get("games") or {"updated_at": "", "freebies": [], "deals": []}
+    try:
+        import fetch_games
+        games_data = fetch_games.run_game_update(existing_games=games_data, force=False)
+    except Exception as e:
+        print(f"[游戏模块跳过] {e}")
+
     save_json(DEALS_FILE, {
         "updated_at": iso_now(),
         "total_count": len(merged),
         "strictness": config.STRICTNESS_LEVEL,
         "has_douban_cookie": bool(douban_cookie),
         "deals": merged,
+        "games": games_data,
     })
     print(f"=== 巡检完成！当前看板共保留 {len(merged)} 条好价 ===")
 
