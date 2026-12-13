@@ -921,6 +921,10 @@
 
     async function handleRefresh() {
       const btn = document.getElementById('refreshBtn');
+      if (btn.classList.contains('spinning')) {
+        showToast('正在抓取中，请稍等片刻～');
+        return;
+      }
       const label = document.getElementById('refreshLabel');
       const repo = (loadLS(STORAGE_KEYS.ghRepo, '') || '').trim();
       const token = (loadLS(STORAGE_KEYS.ghToken, '') || '').trim();
@@ -944,9 +948,9 @@
           );
           if (resp.status === 204) {
             const oldUpdatedAt = state.updatedAt;
-            showToast('已唤醒云端抓取（约需 1.5~2 分钟，抓完自动刷新）');
+            showToast('已唤醒云端抓取（约 1 分钟，抓完自动刷新）');
             let tries = 0;
-            const maxTries = 12;
+            const maxTries = 16;
             const poll = setInterval(async () => {
               tries++;
               try {
