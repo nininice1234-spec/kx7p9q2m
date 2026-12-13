@@ -1566,6 +1566,15 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
+    // 每次从别的 App 切回「买买小袋」时，自动 0.5 秒悄悄拉取云端最新结果（绝不再停留在旧画面！）
+    let lastResumeLoad = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastResumeLoad > 20000) {
+        lastResumeLoad = Date.now();
+        loadData(true);
+      }
+    });
+
     checkLock();
     loadData(true);
   </script>
