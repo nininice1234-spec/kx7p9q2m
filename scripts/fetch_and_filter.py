@@ -196,7 +196,7 @@ def check_douban_last_replies(topic_url: str, reply_count: int, cookie: str) -> 
     翻到豆瓣帖子最后一页回复，检查最新回复状态。
     返回: (status: 'active' | 'gone', is_fake_takeout: bool)
     """
-    if not cookie or not topic_url:
+    if not cookie or not topic_url or reply_count < 3:
         return "active", False
 
     # 豆瓣每页 100 条回复，跳到最后一页
@@ -207,8 +207,8 @@ def check_douban_last_replies(topic_url: str, reply_count: int, cookie: str) -> 
     headers["Referer"] = topic_url
 
     try:
-        time.sleep(1.2)  # 温和延迟，防止触发豆瓣风控
-        resp = requests.get(url, headers=headers, timeout=15)
+        time.sleep(0.4)  # 温和延迟且大幅提速，避免单轮耗时过长
+        resp = requests.get(url, headers=headers, timeout=6)
         if resp.status_code != 200:
             return "active", False
         soup = BeautifulSoup(resp.text, "html.parser")
@@ -752,8 +752,11 @@ def main() -> None:
 
     print(f"-> Gemini 筛选出 {len(ai_results)} 条有效好价商品")
 
-    # 3. 对筛选出的豆瓣帖子翻最后一页回复，检测“车走/车回/假外卖”（仅查筛出的少量帖子，绝不触发风控）
+    # 3. 对筛选出的豆瓣帖子翻最后一页回复，检测“车走/车回/假外卖”
+    # 优先检查神价、外卖帖和最新回复>=3条的帖子，单轮上限 20 贴，将整轮刷新压在 1 分钟左右！
     reply_cache: Dict[str, Tuple[str, bool]] = {}
+    reply_checks_done = 0
+    MAX_REPLY_CHECKS = 20
     new_deals: List[Dict[str, Any]] = []
 
     for idx, item in enumerate(ai_results):
@@ -765,11 +768,22 @@ def main() -> None:
         status = "gone" if item.get("title_says_gone") else "active"
         is_fake_takeout = False
 
-        if src["source_type"] == "douban" and douban_cookie:
+        should_check = (
+            src["source_type"] == "douban"
+            and bool(douban_cookie)
+            and src.get("reply_count", 0) >= 3
+            and (
+                item.get("tab") == "god"
+                or item.get("is_takeout")
+                or reply_checks_done < MAX_REPLY_CHECKS
+            )
+        )
+        if should_check:
             if raw_id not in reply_cache:
                 reply_cache[raw_id] = check_douban_last_replies(
                     src["url"], src.get("reply_count", 0), douban_cookie
                 )
+                reply_checks_done += 1
             rep_status, is_fake_takeout = reply_cache[raw_id]
             if rep_status == "gone":
                 status = "gone"
