@@ -85,60 +85,74 @@ def parse_douban_time(time_str: str) -> datetime:
 
 
 def fetch_douban_group_direct(group: Dict[str, str], cookie: str) -> List[Dict[str, Any]]:
-    url = f"https://www.douban.com/group/{group['id']}/discussion?start=0&type=new"
-    # 注：默认不带 type=new 就是按“最后回应时间”排序，这正是我们需要的！
-    url = f"https://www.douban.com/group/{group['id']}/discussion?start=0"
+    """抓取豆瓣小组前 3 页（默认按最后回应时间排序），隔 4~5 小时刷新也不会漏掉中间时段！"""
     headers = dict(DEFAULT_HEADERS)
     headers["Referer"] = f"https://www.douban.com/group/{group['id']}/"
     if cookie:
         headers["Cookie"] = cookie
 
-    resp = requests.get(url, headers=headers, timeout=18)
-    if resp.status_code != 200:
-        raise RuntimeError(f"HTTP {resp.status_code}")
-
-    soup = BeautifulSoup(resp.text, "html.parser")
-    rows = soup.select("table.olt tr")
-    if len(rows) <= 1:
-        raise RuntimeError("页面未包含帖子列表（可能触发风控或需要 Cookie）")
-
     cutoff = now_bj() - timedelta(hours=config.ACTIVE_HOURS_WINDOW)
     items: List[Dict[str, Any]] = []
+    seen_ids = set()
 
-    for row in rows[1:]:
-        title_a = row.select_one("td.title a")
-        if not title_a:
-            continue
-        raw_title = (title_a.get("title") or title_a.get_text(strip=True)).strip()
-        href = title_a.get("href", "").strip()
-        m_id = re.search(r"/topic/(\d+)/", href)
-        topic_id = m_id.group(1) if m_id else href
+    for page_idx, start in enumerate((0, 25, 50)):
+        url = f"https://www.douban.com/group/{group['id']}/discussion?start={start}"
+        if page_idx > 0:
+            time.sleep(0.5)
+        resp = requests.get(url, headers=headers, timeout=18)
+        if resp.status_code != 200:
+            if page_idx == 0:
+                raise RuntimeError(f"HTTP {resp.status_code}")
+            break
 
-        tds = row.find_all("td")
-        reply_count = 0
-        last_time = now_bj()
-        if len(tds) >= 4:
-            rc_text = tds[2].get_text(strip=True)
-            if rc_text.isdigit():
-                reply_count = int(rc_text)
-            last_time = parse_douban_time(tds[3].get_text(strip=True))
+        soup = BeautifulSoup(resp.text, "html.parser")
+        rows = soup.select("table.olt tr")
+        if len(rows) <= 1:
+            if page_idx == 0:
+                raise RuntimeError("页面未包含帖子列表（可能触发风控或需要 Cookie）")
+            break
 
-        # 只取最近 ACTIVE_HOURS_WINDOW 小时内有活跃的帖子（置顶帖除外）
-        if last_time < cutoff:
-            continue
+        reached_cutoff = False
+        for row in rows[1:]:
+            title_a = row.select_one("td.title a")
+            if not title_a:
+                continue
+            raw_title = (title_a.get("title") or title_a.get_text(strip=True)).strip()
+            href = title_a.get("href", "").strip()
+            m_id = re.search(r"/topic/(\d+)/", href)
+            topic_id = m_id.group(1) if m_id else href
+            if topic_id in seen_ids:
+                continue
 
-        items.append({
-            "raw_id": f"db_{topic_id}",
-            "topic_id": topic_id,
-            "source_type": "douban",
-            "source_name": group["name"],
-            "raw_title": raw_title,
-            "raw_content": raw_title,
-            "url": href,
-            "reply_count": reply_count,
-            "active_time": last_time.isoformat(timespec="seconds"),
-        })
-        if len(items) >= config.MAX_ITEMS_PER_SOURCE:
+            tds = row.find_all("td")
+            reply_count = 0
+            last_time = now_bj()
+            if len(tds) >= 4:
+                rc_text = tds[2].get_text(strip=True)
+                if rc_text.isdigit():
+                    reply_count = int(rc_text)
+                last_time = parse_douban_time(tds[3].get_text(strip=True))
+
+            if last_time < cutoff:
+                reached_cutoff = True
+                continue
+
+            seen_ids.add(topic_id)
+            items.append({
+                "raw_id": f"db_{topic_id}",
+                "topic_id": topic_id,
+                "source_type": "douban",
+                "source_name": group["name"],
+                "raw_title": raw_title,
+                "raw_content": raw_title,
+                "url": href,
+                "reply_count": reply_count,
+                "active_time": last_time.isoformat(timespec="seconds"),
+            })
+            if len(items) >= config.MAX_ITEMS_PER_SOURCE:
+                return items
+
+        if reached_cutoff:
             break
 
     return items
@@ -306,33 +320,50 @@ def fetch_weibo_user(user_cfg: Dict[str, str], cookie: str) -> List[Dict[str, An
 
     cutoff = now_bj() - timedelta(hours=config.ACTIVE_HOURS_WINDOW)
 
-    # 方案 1：优先走网页版 weibo.com AJAX 接口（完美匹配从 weibo.com 复制的 Cookie！）
+    # 方案 1：优先走网页版 weibo.com AJAX 接口（翻前 2 页，隔 4~5 小时刷新也不漏！）
     if cookie:
         try:
             ajax_url = "https://weibo.com/ajax/statuses/mymblog"
-            ajax_params = {"uid": uid, "page": 1, "feature": 0}
             ajax_headers = dict(DEFAULT_HEADERS)
             ajax_headers["Referer"] = f"https://weibo.com/u/{uid}"
             ajax_headers["Cookie"] = cookie
             ajax_headers["X-Requested-With"] = "XMLHttpRequest"
-            resp = requests.get(ajax_url, params=ajax_params, headers=ajax_headers, timeout=15)
-            if resp.status_code == 200:
+            items: List[Dict[str, Any]] = []
+            seen_wb = set()
+            for page_num in (1, 2):
+                if page_num > 1:
+                    time.sleep(0.4)
+                resp = requests.get(
+                    ajax_url,
+                    params={"uid": uid, "page": page_num, "feature": 0},
+                    headers=ajax_headers,
+                    timeout=15,
+                )
+                if resp.status_code != 200:
+                    break
                 j = resp.json()
                 posts_list = j.get("data", {}).get("list", [])
-                items: List[Dict[str, Any]] = []
+                if not posts_list:
+                    break
+                reached_old = False
                 for mblog in posts_list:
                     if mblog.get("isTop"):
                         continue
                     created = parse_weibo_time(mblog.get("created_at", ""))
                     if created < cutoff:
+                        reached_old = True
                         continue
+                    mid = str(mblog.get("idstr") or mblog.get("id") or "")
+                    if mid in seen_wb:
+                        continue
+                    seen_wb.add(mid)
                     clean_text = (mblog.get("text_raw") or "").strip()
                     if not clean_text:
                         clean_text = BeautifulSoup(mblog.get("text") or "", "html.parser").get_text(" ", strip=True)
-                    mblogid = mblog.get("mblogid") or mblog.get("idstr") or mblog.get("id")
+                    mblogid = mblog.get("mblogid") or mid
                     items.append({
-                        "raw_id": f"wb_{mblog.get('idstr', mblogid)}",
-                        "topic_id": str(mblog.get("idstr", "")),
+                        "raw_id": f"wb_{mid or mblogid}",
+                        "topic_id": mid,
                         "source_type": "weibo",
                         "source_name": user_cfg["name"],
                         "raw_title": clean_text[:80],
@@ -343,9 +374,11 @@ def fetch_weibo_user(user_cfg: Dict[str, str], cookie: str) -> List[Dict[str, An
                     })
                     if len(items) >= config.MAX_ITEMS_PER_SOURCE:
                         break
-                if items:
-                    print(f"  [微博网页接口成功] {user_cfg['name']}: {len(items)} 条")
-                    return items
+                if reached_old or len(items) >= config.MAX_ITEMS_PER_SOURCE:
+                    break
+            if items:
+                print(f"  [微博网页接口成功] {user_cfg['name']}: {len(items)} 条")
+                return items
         except Exception as e:
             print(f"  [微博网页接口跳过] {user_cfg['name']}: {e}")
 
