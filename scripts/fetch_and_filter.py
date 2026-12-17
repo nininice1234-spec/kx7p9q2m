@@ -771,20 +771,43 @@ def main() -> None:
 
     raw_by_id = {p["raw_id"]: p for p in raw_posts}
 
-    # 2. 分批交给 Gemini AI 筛选与结构化（自动发现可用模型 + 繁忙自动重试）
+    # 建立已有帖子缓存（同 raw_id 已由 Gemini 分析过的帖子，无需重复送给 AI，直接更新最新顶帖时间即可，大幅提速！）
+    old_by_raw_id: Dict[str, List[Dict[str, Any]]] = {}
+    for od in old_deals:
+        if od.get("is_demo"):
+            continue
+        rid = od.get("raw_id")
+        if rid:
+            old_by_raw_id.setdefault(rid, []).append(od)
+
+    fresh_for_ai: List[Dict[str, Any]] = []
+    reused_deals: List[Dict[str, Any]] = []
+    for p in raw_posts:
+        rid = p["raw_id"]
+        if rid in old_by_raw_id:
+            for cached in old_by_raw_id[rid]:
+                updated_item = dict(cached)
+                updated_item["active_time"] = p["active_time"]
+                reused_deals.append(updated_item)
+        else:
+            fresh_for_ai.append(p)
+
+    print(f"-> 命中缓存直接复用 {len(reused_deals)} 条，仅 {len(fresh_for_ai)} 条全新帖需要呼叫 Gemini")
+
+    # 2. 仅将全新帖子分批交给 Gemini AI 筛选与结构化
     model_list = discover_available_flash_models(gemini_key)
     print(f"-> 可用模型候选列表: {model_list[:5]}")
     ai_results: List[Dict[str, Any]] = []
-    batch_size = 35
-    for i in range(0, len(raw_posts), batch_size):
-        batch = raw_posts[i : i + batch_size]
-        print(f"-> 呼叫 Gemini 分析第 {i + 1}~{i + len(batch)} 条...")
+    batch_size = 40
+    for i in range(0, len(fresh_for_ai), batch_size):
+        batch = fresh_for_ai[i : i + batch_size]
+        print(f"-> 呼叫 Gemini 分析新帖第 {i + 1}~{i + len(batch)} 条...")
         res = call_gemini_batch(batch, baseline, gemini_key, model_list)
         ai_results.extend(res)
-        if i + batch_size < len(raw_posts):
-            time.sleep(2)
+        if i + batch_size < len(fresh_for_ai):
+            time.sleep(1.5)
 
-    print(f"-> Gemini 筛选出 {len(ai_results)} 条有效好价商品")
+    print(f"-> Gemini 筛选出 {len(ai_results)} 条新有效好价商品")
 
     # 3. 对筛选出的豆瓣帖子翻最后一页回复，检测“车走/车回/假外卖”
     # 优先检查神价、外卖帖和最新回复>=3条的帖子，单轮上限 20 贴，将整轮刷新压在 1 分钟左右！
@@ -868,10 +891,11 @@ def main() -> None:
             "active_time": src["active_time"],
         })
 
-    # 4. 合并历史 48 小时数据（同 raw_id 以最新巡检结果覆盖，车回自动复活；绝不永久拉黑）
-    new_raw_ids = {d["raw_id"] for d in new_deals}
+    # 4. 合并本轮新筛出的 + 本轮复用更新时间的 + 历史 48 小时数据
+    all_this_run = new_deals + reused_deals
+    new_raw_ids = {d["raw_id"] for d in all_this_run}
     cutoff_max = now_bj() - timedelta(hours=config.KEEP_HOURS_MAX)
-    merged: List[Dict[str, Any]] = list(new_deals)
+    merged: List[Dict[str, Any]] = list(all_this_run)
 
     for old in old_deals:
         if old.get("is_demo"):
