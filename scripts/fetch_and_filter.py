@@ -112,7 +112,7 @@ def fetch_douban_group_direct(group: Dict[str, str], cookie: str) -> List[Dict[s
                 raise RuntimeError("页面未包含帖子列表（可能触发风控或需要 Cookie）")
             break
 
-        reached_cutoff = False
+        fresh_on_page = 0
         for row in rows[1:]:
             title_a = row.select_one("td.title a")
             if not title_a:
@@ -133,11 +133,12 @@ def fetch_douban_group_direct(group: Dict[str, str], cookie: str) -> List[Dict[s
                     reply_count = int(rc_text)
                 last_time = parse_douban_time(tds[3].get_text(strip=True))
 
+            # 跳过置顶老公告帖或超过时间窗口的旧帖（绝不因第1页置顶帖提前终止翻页！）
             if last_time < cutoff:
-                reached_cutoff = True
                 continue
 
             seen_ids.add(topic_id)
+            fresh_on_page += 1
             items.append({
                 "raw_id": f"db_{topic_id}",
                 "topic_id": topic_id,
@@ -152,7 +153,7 @@ def fetch_douban_group_direct(group: Dict[str, str], cookie: str) -> List[Dict[s
             if len(items) >= config.MAX_ITEMS_PER_SOURCE:
                 return items
 
-        if reached_cutoff:
+        if page_idx > 0 and fresh_on_page == 0:
             break
 
     return items
