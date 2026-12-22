@@ -85,21 +85,21 @@ def parse_douban_time(time_str: str) -> datetime:
 
 
 def fetch_douban_group_direct(group: Dict[str, str], cookie: str) -> List[Dict[str, Any]]:
-    """抓取豆瓣小组前 3 页（默认按最后回应时间排序），隔 4~5 小时刷新也不会漏掉中间时段！"""
+    """抓取豆瓣小组最多前 8 页（约 200 条，按最后回应时间排序），手动刷新也能一路覆盖 2~4 小时前！"""
     headers = dict(DEFAULT_HEADERS)
     headers["Referer"] = f"https://www.douban.com/group/{group['id']}/"
     if cookie:
         headers["Cookie"] = cookie
 
-    cutoff = now_bj() - timedelta(hours=config.ACTIVE_HOURS_WINDOW)
+    cutoff = now_bj() - timedelta(hours=6)
     items: List[Dict[str, Any]] = []
     seen_ids = set()
 
-    for page_idx, start in enumerate((0, 25, 50)):
+    for page_idx, start in enumerate((0, 25, 50, 75, 100, 125, 150, 175)):
         url = f"https://www.douban.com/group/{group['id']}/discussion?start={start}"
         if page_idx > 0:
-            time.sleep(0.5)
-        resp = requests.get(url, headers=headers, timeout=18)
+            time.sleep(0.45)
+        resp = requests.get(url, headers=headers, timeout=15)
         if resp.status_code != 200:
             if page_idx == 0:
                 raise RuntimeError(f"HTTP {resp.status_code}")
@@ -798,7 +798,7 @@ def main() -> None:
     model_list = discover_available_flash_models(gemini_key)
     print(f"-> 可用模型候选列表: {model_list[:5]}")
     ai_results: List[Dict[str, Any]] = []
-    batch_size = 40
+    batch_size = 50
     for i in range(0, len(fresh_for_ai), batch_size):
         batch = fresh_for_ai[i : i + batch_size]
         print(f"-> 呼叫 Gemini 分析新帖第 {i + 1}~{i + len(batch)} 条...")
