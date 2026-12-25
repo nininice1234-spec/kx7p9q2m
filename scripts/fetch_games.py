@@ -57,7 +57,7 @@ def should_skip_update(existing: Dict[str, Any], force: bool = False) -> bool:
     """游戏折扣每天只更新一次：只要今天（北京时间）已经更新过且有新版数据，当天剩余所有自动/手动刷新全部直接跳过！"""
     if force:
         return False
-    if existing.get("schema_version") != 3:
+    if existing.get("schema_version") != 4:
         return False
     updated = existing.get("updated_at", "")
     if not updated or (not existing.get("freebies") and not existing.get("deals")):
@@ -408,9 +408,10 @@ def curate_games_with_gemini(
 
     prompt = f"""你是一位资深单机游戏买手，非常懂 Steam 和 Epic 平台的所有知名游戏。请帮我和我老公筛选这份“喜加一 & 精选史低”清单。
 
-【一、喜加一（type="freebie"）筛选规则】
-- 只要是知名大作、高分佳作或正经好玩的游戏（例如《文明6》《双人成行》《碧海黑帆》等），不管什么类型，**都保留**，并且 for_her 和 for_him 都设为 true！
-- 只有充数的垃圾小游戏/差评凑数作才丢弃。
+【一、喜加一（type="freebie"）筛选规则——宁可多留，切勿误杀！】
+- **所有 Steam 100% 折扣限免游戏本体、Epic 免费游戏，以及知名系列（如《模拟火车 / Train Sim World / Train Simulator Classic》等）的限免付费 DLC，请全部保留！**
+- 保留的喜加一，for_her 和 for_him 都设为 true！
+- 只有在极其明显是无名凑数测试码/纯垃圾小作坊时才丢弃。绝对不要把 Steam 的正经限免游戏或模拟火车 DLC 全删掉！
 
 【二、史低游戏（type="deal"）双轨筛选规则】
 1. **太太（for_her）**：
@@ -555,7 +556,7 @@ def run_game_update(existing_games: Optional[Dict[str, Any]] = None, force: bool
         return existing
 
     result = {
-        "schema_version": 3,
+        "schema_version": 4,
         "updated_at": iso_now(),
         "freebies": out_freebies,
         "deals": out_deals,
