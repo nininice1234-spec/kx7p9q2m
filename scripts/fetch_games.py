@@ -57,7 +57,7 @@ def should_skip_update(existing: Dict[str, Any], force: bool = False) -> bool:
     """游戏折扣每天只更新一次：只要今天（北京时间）已经更新过且有新版数据，当天剩余所有自动/手动刷新全部直接跳过！"""
     if force:
         return False
-    if existing.get("schema_version") != 2:
+    if existing.get("schema_version") != 3:
         return False
     updated = existing.get("updated_at", "")
     if not updated or (not existing.get("freebies") and not existing.get("deals")):
@@ -221,22 +221,69 @@ def parse_steam_search_html(html: str) -> List[Dict[str, Any]]:
     return items
 
 
+def fetch_gamerpower_steam_freebies() -> List[Dict[str, Any]]:
+    """通过 GamerPower 免费公开接口补充抓取 Steam 限时免费本体 + 付费 DLC 喜加一（如模拟火车等）。"""
+    results: List[Dict[str, Any]] = []
+    try:
+        resp = requests.get(
+            "https://www.gamerpower.com/api/giveaways",
+            params={"platform": "steam"},
+            headers=HEADERS,
+            timeout=15,
+        )
+        if resp.status_code != 200:
+            return []
+        for item in resp.json():
+            gtype = (item.get("type") or "").strip()
+            worth = (item.get("worth") or "N/A").strip()
+            title = (item.get("title") or "").strip()
+            if gtype not in ("Game", "DLC"):
+                continue
+            # 过滤没有原价的免费试玩/测试码
+            if worth == "N/A" or "playtest" in title.lower() or "beta" in title.lower():
+                continue
+            end_raw = (item.get("end_date") or "").strip()
+            end_note = "限时免费"
+            if end_raw and end_raw != "N/A":
+                m_d = re.search(r"\d{4}-(\d{2})-(\d{2})", end_raw)
+                if m_d:
+                    end_note = f"{int(m_d.group(1))}月{int(m_d.group(2))}日截止"
+            clean_title = re.sub(r"\s*\(Steam\)\s*(?:DLC\s*)?Giveaway$", "", title, flags=re.IGNORECASE)
+            clean_title = re.sub(r"\s*Steam\s*(?:Key\s*)?(?:DLC\s*)?Giveaway$", "", clean_title, flags=re.IGNORECASE).strip()
+            results.append({
+                "id": f"gp_steam_{item.get('id')}",
+                "raw_title": clean_title + (" (DLC)" if gtype == "DLC" and "dlc" not in clean_title.lower() else ""),
+                "platform": "Steam",
+                "type": "freebie",
+                "price_cny": 0,
+                "discount_pct": 100,
+                "rating_pct": None,
+                "rating_count": None,
+                "end_note": end_note,
+                "url": item.get("open_giveaway_url") or "https://store.steampowered.com/",
+            })
+        print(f"  [GamerPower Steam喜加一] 抓到 {len(results)} 款（含正篇与付费DLC）")
+    except Exception as e:
+        print(f"  [GamerPower跳过] {e}")
+    return results
+
+
 def fetch_steam_freebies_and_deals() -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     freebies: List[Dict[str, Any]] = []
     candidates: List[Dict[str, Any]] = []
     seen = set()
+    seen_free_titles = set()
 
-    # A. Steam 限时免费（100% 折扣）
+    # A1. Steam 商店直连限时免费（100% 折扣，同时包含游戏本体与 DLC，不因褒贬不一误杀名作）
     try:
         resp = requests.get(
             "https://store.steampowered.com/search/results/",
             params={
                 "query": "",
                 "start": 0,
-                "count": 30,
+                "count": 80,
                 "maxprice": "free",
                 "specials": 1,
-                "category1": 998,
                 "cc": "cn",
                 "l": "schinese",
                 "infinite": 1,
@@ -247,25 +294,29 @@ def fetch_steam_freebies_and_deals() -> Tuple[List[Dict[str, Any]], List[Dict[st
         if resp.status_code == 200:
             rows = parse_steam_search_html(resp.json().get("results_html", ""))
             for r in rows:
-                if r["discount_pct"] == 100 or r["price_cny"] == 0:
-                    rc = r["rating_count"] or 0
-                    rp = r["rating_pct"] or 0
-                    if rc >= 100 and rp >= 70:
-                        freebies.append({
-                            "id": f"steam_free_{r['appid']}",
-                            "raw_title": r["raw_title"],
-                            "platform": "Steam",
-                            "type": "freebie",
-                            "price_cny": 0,
-                            "discount_pct": 100,
-                            "rating_pct": rp,
-                            "rating_count": rc,
-                            "end_note": "限时免费",
-                            "url": r["url"],
-                        })
-        print(f"  [Steam喜加一] 抓到 {len(freebies)} 款限时免费")
+                if r["discount_pct"] == 100:
+                    seen_free_titles.add(r["raw_title"].lower())
+                    freebies.append({
+                        "id": f"steam_free_{r['appid']}",
+                        "raw_title": r["raw_title"],
+                        "platform": "Steam",
+                        "type": "freebie",
+                        "price_cny": 0,
+                        "discount_pct": 100,
+                        "rating_pct": r["rating_pct"],
+                        "rating_count": r["rating_count"],
+                        "end_note": "限时免费",
+                        "url": r["url"],
+                    })
+        print(f"  [Steam直连喜加一] 抓到 {len(freebies)} 款100%折扣免费")
     except Exception as e:
         print(f"  [Steam喜加一跳过] {e}")
+
+    # A2. 合并 GamerPower 的 Steam 喜加一（去重）
+    for gp in fetch_gamerpower_steam_freebies():
+        key = gp["raw_title"].lower()[:20]
+        if not any(key in t or t[:20] in key for t in seen_free_titles):
+            freebies.append(gp)
 
     # B. Steam 热门深度折扣/史低候选（热销特惠前 100 + 好评特惠前 100）
     for sort_filter in ("topsellers", ""):
@@ -504,7 +555,7 @@ def run_game_update(existing_games: Optional[Dict[str, Any]] = None, force: bool
         return existing
 
     result = {
-        "schema_version": 2,
+        "schema_version": 3,
         "updated_at": iso_now(),
         "freebies": out_freebies,
         "deals": out_deals,
