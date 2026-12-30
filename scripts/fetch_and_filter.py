@@ -165,7 +165,7 @@ def fetch_rss_fallback(path: str, source_type: str, source_name: str) -> List[Di
     for base in config.RSSHUB_INSTANCES:
         url = f"{base.rstrip('/')}/{path.lstrip('/')}"
         try:
-            resp = requests.get(url, headers=DEFAULT_HEADERS, timeout=15)
+            resp = requests.get(url, headers=DEFAULT_HEADERS, timeout=4)
             if resp.status_code != 200 or "<rss" not in resp.text[:400].lower():
                 continue
             root = ET.fromstring(resp.text)
