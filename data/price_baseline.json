@@ -1,5 +1,5 @@
 {
-  "last_updated_date": "2026-12-30",
+  "last_updated_date": "2026-12-31",
   "note": "这里记录的是4个渠道里常见商品的日常优惠价（每天自动滚动更新一次）",
   "items": {
     "抽纸": {
@@ -18,8 +18,8 @@
     "纯牛奶": {
       "typical_price": 45.0,
       "unit": "箱",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "洗衣液": {
@@ -30,10 +30,10 @@
       "is_brand": false
     },
     "洗发水": {
-      "typical_price": 10.79,
+      "typical_price": 8.3,
       "unit": "瓶",
-      "seen_days": 16,
-      "last_seen": "2026-12-30"
+      "seen_days": 17,
+      "last_seen": "2026-12-31"
     },
     "沐浴露": {
       "typical_price": 20.82,
@@ -44,8 +44,8 @@
     "卫生巾": {
       "typical_price": 1.0,
       "unit": "箱",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "牙膏": {
@@ -86,80 +86,80 @@
       "last_seen": "2026-12-22"
     },
     "家居床品": {
-      "typical_price": 137.0,
+      "typical_price": 113.0,
       "unit": "个",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "数码电子": {
-      "typical_price": 61.0,
-      "unit": "年",
+      "typical_price": 55.66,
+      "unit": "份",
       "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "家庭日用": {
       "typical_price": 0.07,
       "unit": "片",
-      "seen_days": 15,
-      "last_seen": "2026-12-30",
+      "seen_days": 16,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "速食冷冻": {
-      "typical_price": 2.37,
+      "typical_price": 2.41,
       "unit": "袋",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "数码配件": {
-      "typical_price": 21.61,
+      "typical_price": 21.13,
       "unit": "个",
-      "seen_days": 20,
-      "last_seen": "2026-12-30",
+      "seen_days": 21,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "个人护理": {
-      "typical_price": 0.74,
-      "unit": "条",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "typical_price": 1.4,
+      "unit": "片",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "休闲零食": {
-      "typical_price": 9.19,
+      "typical_price": 9.31,
       "unit": "盒",
-      "seen_days": 12,
-      "last_seen": "2026-12-30",
+      "seen_days": 13,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "乳品冷饮": {
-      "typical_price": 2.36,
-      "unit": "杯",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "typical_price": 7.5,
+      "unit": "桶",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "个人洗护": {
-      "typical_price": 9.14,
-      "unit": "瓶",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "typical_price": 8.61,
+      "unit": "件",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "水果生鲜": {
-      "typical_price": 10.74,
-      "unit": "斤",
-      "seen_days": 19,
-      "last_seen": "2026-12-30",
+      "typical_price": 229.9,
+      "unit": "组",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "家居收纳": {
-      "typical_price": 7.33,
+      "typical_price": 6.93,
       "unit": "个",
-      "seen_days": 20,
-      "last_seen": "2026-12-30",
+      "seen_days": 21,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "洗护发": {
@@ -170,31 +170,31 @@
       "is_brand": false
     },
     "美妆护肤": {
-      "typical_price": 86.0,
-      "unit": "套",
+      "typical_price": 25.0,
+      "unit": "盒",
       "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "速食生鲜": {
-      "typical_price": 7.42,
+      "typical_price": 6.69,
       "unit": "斤",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "饮料饮品": {
-      "typical_price": 1.39,
+      "typical_price": 1.32,
       "unit": "瓶",
-      "seen_days": 14,
-      "last_seen": "2026-12-30",
+      "seen_days": 15,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "食品饮料": {
       "typical_price": 79.0,
       "unit": "桶",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "洗护美妆": {
@@ -205,94 +205,94 @@
       "is_brand": false
     },
     "乳品饮料": {
-      "typical_price": 1.92,
+      "typical_price": 1.86,
       "unit": "杯",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "鞋服": {
-      "typical_price": 173.01,
+      "typical_price": 192.81,
       "unit": "件",
-      "seen_days": 20,
-      "last_seen": "2026-12-30",
+      "seen_days": 21,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "小家电": {
-      "typical_price": 84.18,
+      "typical_price": 125.83,
       "unit": "台",
-      "seen_days": 13,
-      "last_seen": "2026-12-30",
+      "seen_days": 14,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "零食速食": {
-      "typical_price": 1.55,
-      "unit": "个",
-      "seen_days": 9,
-      "last_seen": "2026-12-30",
+      "typical_price": 0.09,
+      "unit": "包",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "护肤美妆": {
-      "typical_price": 0.94,
+      "typical_price": 1.13,
       "unit": "ml",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "纸品湿巾": {
-      "typical_price": 1.08,
+      "typical_price": 1.54,
       "unit": "包",
-      "seen_days": 20,
-      "last_seen": "2026-12-30",
+      "seen_days": 21,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "家居日用": {
-      "typical_price": 7.79,
+      "typical_price": 9.95,
       "unit": "个",
-      "seen_days": 20,
-      "last_seen": "2026-12-30",
+      "seen_days": 21,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "家庭清洁": {
-      "typical_price": 1.27,
+      "typical_price": 1.29,
       "unit": "斤",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "冲调饮料": {
-      "typical_price": 19.57,
+      "typical_price": 19.4,
       "unit": "罐",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "牛奶乳品": {
-      "typical_price": 1.94,
-      "unit": "瓶",
-      "seen_days": 9,
-      "last_seen": "2026-12-30",
+      "typical_price": 1.9,
+      "unit": "盒",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "德佑湿巾": {
-      "typical_price": 0.4,
+      "typical_price": 0.44,
       "unit": "包",
-      "seen_days": 19,
-      "last_seen": "2026-12-28",
+      "seen_days": 20,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "清风抽纸": {
       "typical_price": 0.61,
       "unit": "包",
-      "seen_days": 20,
-      "last_seen": "2026-12-30",
+      "seen_days": 21,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "得宝抽纸": {
-      "typical_price": 4.31,
+      "typical_price": 4.73,
       "unit": "包",
-      "seen_days": 17,
-      "last_seen": "2026-12-30",
+      "seen_days": 18,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "辰之悦卢布肠": {
@@ -303,10 +303,10 @@
       "is_brand": true
     },
     "宠物用品": {
-      "typical_price": 16.64,
-      "unit": "个",
-      "seen_days": 7,
-      "last_seen": "2026-12-30",
+      "typical_price": 46.67,
+      "unit": "kg",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "都市丽人睡衣": {
@@ -352,10 +352,10 @@
       "is_brand": true
     },
     "美的绞肉机": {
-      "typical_price": 56.24,
+      "typical_price": 47.77,
       "unit": "台",
-      "seen_days": 17,
-      "last_seen": "2026-12-30",
+      "seen_days": 18,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "alra洗发水": {
@@ -382,8 +382,8 @@
     "澳纽宝肥牛片": {
       "typical_price": 20.0,
       "unit": "份",
-      "seen_days": 12,
-      "last_seen": "2026-12-30",
+      "seen_days": 13,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "德佑乳霜纸": {
@@ -410,29 +410,29 @@
     "萱草暖宝宝": {
       "typical_price": 0.08,
       "unit": "片",
-      "seen_days": 14,
-      "last_seen": "2026-12-30",
+      "seen_days": 15,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "珂拉琪唇釉": {
-      "typical_price": 1.82,
+      "typical_price": 1.83,
       "unit": "只",
-      "seen_days": 16,
-      "last_seen": "2026-12-30",
+      "seen_days": 17,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "倍思蓝牙耳机": {
-      "typical_price": 41.63,
+      "typical_price": 42.94,
       "unit": "个",
-      "seen_days": 18,
-      "last_seen": "2026-12-30",
+      "seen_days": 19,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "铭都四件套": {
-      "typical_price": 134.09,
+      "typical_price": 132.56,
       "unit": "套",
-      "seen_days": 18,
-      "last_seen": "2026-12-30",
+      "seen_days": 19,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "心相印卷纸": {
@@ -443,10 +443,10 @@
       "is_brand": true
     },
     "梦特娇保暖套装": {
-      "typical_price": 45.36,
+      "typical_price": 45.55,
       "unit": "套",
-      "seen_days": 17,
-      "last_seen": "2026-12-30",
+      "seen_days": 18,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "真心黄桃罐头": {
@@ -480,8 +480,8 @@
     "OCE车载香薰": {
       "typical_price": 14.0,
       "unit": "瓶",
-      "seen_days": 12,
-      "last_seen": "2026-12-30",
+      "seen_days": 13,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "草本初色保暖内衣": {
@@ -499,17 +499,17 @@
       "is_brand": false
     },
     "奥克斯吸尘器": {
-      "typical_price": 25.05,
+      "typical_price": 25.04,
       "unit": "台",
-      "seen_days": 17,
-      "last_seen": "2026-12-30",
+      "seen_days": 18,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "依泉润唇膏": {
-      "typical_price": 10.2,
+      "typical_price": 10.14,
       "unit": "支",
-      "seen_days": 9,
-      "last_seen": "2026-12-30",
+      "seen_days": 10,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "宫蝶睡衣": {
@@ -548,17 +548,17 @@
       "is_brand": true
     },
     "美的电火锅": {
-      "typical_price": 38.62,
+      "typical_price": 34.82,
       "unit": "台",
-      "seen_days": 8,
-      "last_seen": "2026-12-30",
+      "seen_days": 9,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "萱草暖贴": {
       "typical_price": 0.09,
       "unit": "片",
-      "seen_days": 18,
-      "last_seen": "2026-12-30",
+      "seen_days": 19,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "蒙牛酸酸乳": {
@@ -571,15 +571,15 @@
     "金辉煌三明治": {
       "typical_price": 1.43,
       "unit": "个",
-      "seen_days": 14,
-      "last_seen": "2026-12-30",
+      "seen_days": 15,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "车厘子": {
-      "typical_price": 17.78,
+      "typical_price": 17.85,
       "unit": "斤",
-      "seen_days": 14,
-      "last_seen": "2026-12-30",
+      "seen_days": 15,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "伯希和冲锋衣": {
@@ -599,8 +599,8 @@
     "devo勃肯鞋": {
       "typical_price": 100.0,
       "unit": "双",
-      "seen_days": 12,
-      "last_seen": "2026-12-30",
+      "seen_days": 13,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "HARIM夏林卡奈斯拉面": {
@@ -611,10 +611,10 @@
       "is_brand": true
     },
     "坦博尔羽绒服": {
-      "typical_price": 313.24,
+      "typical_price": 309.27,
       "unit": "件",
-      "seen_days": 15,
-      "last_seen": "2026-12-30",
+      "seen_days": 16,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "LILY针织衫": {
@@ -632,17 +632,17 @@
       "is_brand": true
     },
     "骆驼冲锋衣": {
-      "typical_price": 186.46,
+      "typical_price": 182.27,
       "unit": "件",
-      "seen_days": 18,
-      "last_seen": "2026-12-30",
+      "seen_days": 19,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "seed隐形眼镜": {
-      "typical_price": 4.77,
+      "typical_price": 3.76,
       "unit": "片",
-      "seen_days": 2,
-      "last_seen": "2026-12-24",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "安野屋护手霜": {
@@ -653,17 +653,17 @@
       "is_brand": true
     },
     "卡罗特雪平锅": {
-      "typical_price": 28.1,
+      "typical_price": 28.86,
       "unit": "个",
-      "seen_days": 17,
-      "last_seen": "2026-12-30",
+      "seen_days": 18,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "Costa冰霸杯": {
-      "typical_price": 22.24,
+      "typical_price": 22.17,
       "unit": "个",
-      "seen_days": 17,
-      "last_seen": "2026-12-30",
+      "seen_days": 18,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "潮夫道牛肉丸": {
@@ -681,10 +681,10 @@
       "is_brand": true
     },
     "仙鹤理疗仪": {
-      "typical_price": 60.81,
+      "typical_price": 60.57,
       "unit": "台",
-      "seen_days": 15,
-      "last_seen": "2026-12-30",
+      "seen_days": 16,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "蒙牛纯牛奶": {
@@ -711,8 +711,8 @@
     "原森太菜板": {
       "typical_price": 4.38,
       "unit": "个",
-      "seen_days": 12,
-      "last_seen": "2026-12-30",
+      "seen_days": 13,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "立白洗衣粉": {
@@ -723,31 +723,31 @@
       "is_brand": true
     },
     "联想电脑支架": {
-      "typical_price": 13.75,
+      "typical_price": 14.57,
       "unit": "个",
-      "seen_days": 11,
-      "last_seen": "2026-12-30",
+      "seen_days": 12,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "欧普台灯": {
-      "typical_price": 21.62,
+      "typical_price": 21.13,
       "unit": "台",
-      "seen_days": 12,
-      "last_seen": "2026-12-30",
+      "seen_days": 13,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "kono洗发水": {
-      "typical_price": 1.53,
+      "typical_price": 1.82,
       "unit": "瓶",
-      "seen_days": 7,
-      "last_seen": "2026-12-30",
+      "seen_days": 8,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "小熊小电锅": {
-      "typical_price": 51.24,
+      "typical_price": 46.37,
       "unit": "台",
-      "seen_days": 14,
-      "last_seen": "2026-12-30",
+      "seen_days": 15,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "chikoku雪地靴": {
@@ -758,10 +758,10 @@
       "is_brand": true
     },
     "立白洗衣液": {
-      "typical_price": 1.36,
+      "typical_price": 1.31,
       "unit": "斤",
-      "seen_days": 5,
-      "last_seen": "2026-12-30",
+      "seen_days": 6,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "尊乐烤肠": {
@@ -774,8 +774,8 @@
     "黛尔佳内裤": {
       "typical_price": 0.76,
       "unit": "条",
-      "seen_days": 17,
-      "last_seen": "2026-12-30",
+      "seen_days": 18,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "小天鹅洗衣机": {
@@ -793,24 +793,24 @@
       "is_brand": true
     },
     "洁婷安睡裤": {
-      "typical_price": 0.76,
+      "typical_price": 0.59,
       "unit": "条",
-      "seen_days": 14,
-      "last_seen": "2026-12-30",
+      "seen_days": 15,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "BYXAS热水袋": {
-      "typical_price": 14.41,
+      "typical_price": 14.74,
       "unit": "个",
-      "seen_days": 17,
-      "last_seen": "2026-12-30",
+      "seen_days": 18,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "三养火鸡面": {
-      "typical_price": 2.87,
+      "typical_price": 2.76,
       "unit": "包",
-      "seen_days": 13,
-      "last_seen": "2026-12-30",
+      "seen_days": 14,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "贝因美奶粉": {
@@ -821,10 +821,10 @@
       "is_brand": true
     },
     "雪平锅": {
-      "typical_price": 28.7,
+      "typical_price": 26.68,
       "unit": "个",
-      "seen_days": 15,
-      "last_seen": "2026-12-30",
+      "seen_days": 16,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "金六福黄金手机贴": {
@@ -982,10 +982,10 @@
       "is_brand": true
     },
     "彩虹电热毯": {
-      "typical_price": 25.63,
+      "typical_price": 26.04,
       "unit": "条",
-      "seen_days": 16,
-      "last_seen": "2026-12-30",
+      "seen_days": 17,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "siinsiin喇叭裤": {
@@ -1082,8 +1082,8 @@
     "谭牛椰子鸡": {
       "typical_price": 38.0,
       "unit": "份",
-      "seen_days": 12,
-      "last_seen": "2026-12-30",
+      "seen_days": 13,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "美力城羽绒服": {
@@ -1101,10 +1101,10 @@
       "is_brand": true
     },
     "金典纯牛奶": {
-      "typical_price": 1.67,
+      "typical_price": 1.74,
       "unit": "盒",
-      "seen_days": 10,
-      "last_seen": "2026-12-29",
+      "seen_days": 11,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "露得清沐浴露": {
@@ -1136,10 +1136,10 @@
       "is_brand": true
     },
     "蛋鲜森鸡蛋": {
-      "typical_price": 0.32,
+      "typical_price": 0.35,
       "unit": "个",
-      "seen_days": 11,
-      "last_seen": "2026-12-30",
+      "seen_days": 12,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "升维手机支架": {
@@ -1164,10 +1164,10 @@
       "is_brand": true
     },
     "宁鑫盐池滩羊羊排": {
-      "typical_price": 44.95,
+      "typical_price": 39.21,
       "unit": "斤",
-      "seen_days": 3,
-      "last_seen": "2026-12-24",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "宁鑫羊小排": {
@@ -1178,10 +1178,10 @@
       "is_brand": true
     },
     "妖制粉扑": {
-      "typical_price": 0.37,
+      "typical_price": 0.36,
       "unit": "个",
-      "seen_days": 12,
-      "last_seen": "2026-12-30",
+      "seen_days": 13,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "多力菜籽油": {
@@ -1192,17 +1192,17 @@
       "is_brand": true
     },
     "格力高必思可饼干": {
-      "typical_price": 6.42,
+      "typical_price": 5.81,
       "unit": "份",
-      "seen_days": 8,
-      "last_seen": "2026-12-30",
+      "seen_days": 9,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "柚香谷双柚汁": {
-      "typical_price": 1.18,
+      "typical_price": 1.13,
       "unit": "瓶",
-      "seen_days": 14,
-      "last_seen": "2026-12-30",
+      "seen_days": 15,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "怡宝饮用水": {
@@ -1243,15 +1243,15 @@
     "富硒鲜鸡蛋": {
       "typical_price": 0.23,
       "unit": "个",
-      "seen_days": 12,
-      "last_seen": "2026-12-30",
+      "seen_days": 13,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "GGT毛巾": {
       "typical_price": 1.0,
       "unit": "条",
-      "seen_days": 13,
-      "last_seen": "2026-12-30",
+      "seen_days": 14,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "Unica羊毛打底": {
@@ -1269,10 +1269,10 @@
       "is_brand": true
     },
     "黄天鹅鸡蛋": {
-      "typical_price": 1.1,
+      "typical_price": 1.07,
       "unit": "枚",
-      "seen_days": 13,
-      "last_seen": "2026-12-30",
+      "seen_days": 14,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "百丽德训鞋": {
@@ -1311,10 +1311,10 @@
       "is_brand": true
     },
     "全碳钢小推车": {
-      "typical_price": 9.95,
+      "typical_price": 9.51,
       "unit": "个",
-      "seen_days": 14,
-      "last_seen": "2026-12-30",
+      "seen_days": 15,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "名创优品猫爪拖鞋": {
@@ -1332,24 +1332,24 @@
       "is_brand": true
     },
     "蔬果园": {
-      "typical_price": 14.99,
+      "typical_price": 15.59,
       "unit": "份",
-      "seen_days": 7,
-      "last_seen": "2026-12-30",
+      "seen_days": 8,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "鞋包配饰": {
-      "typical_price": 572.45,
-      "unit": "个",
-      "seen_days": 5,
-      "last_seen": "2026-12-30",
+      "typical_price": 114.72,
+      "unit": "顶",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "脆升升": {
       "typical_price": 0.24,
       "unit": "包",
-      "seen_days": 2,
-      "last_seen": "2026-12-19",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "蚂蚁同学袜子": {
@@ -1367,10 +1367,10 @@
       "is_brand": true
     },
     "梦百合枕头": {
-      "typical_price": 80.04,
+      "typical_price": 70.43,
       "unit": "个",
-      "seen_days": 13,
-      "last_seen": "2026-12-30",
+      "seen_days": 14,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "五丰速食": {
@@ -1418,8 +1418,8 @@
     "三四钢雪平锅": {
       "typical_price": 57.5,
       "unit": "个",
-      "seen_days": 9,
-      "last_seen": "2026-12-30",
+      "seen_days": 10,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "京舒然袜子": {
@@ -1451,10 +1451,10 @@
       "is_brand": true
     },
     "澳门葡记小金盒手信": {
-      "typical_price": 17.41,
+      "typical_price": 18.23,
       "unit": "盒",
-      "seen_days": 6,
-      "last_seen": "2026-12-30",
+      "seen_days": 7,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "三福毛绒拖鞋": {
@@ -1472,10 +1472,10 @@
       "is_brand": true
     },
     "苹果": {
-      "typical_price": 5.08,
+      "typical_price": 3.78,
       "unit": "斤",
-      "seen_days": 12,
-      "last_seen": "2026-12-30",
+      "seen_days": 13,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "探路者冲锋衣": {
@@ -1486,24 +1486,24 @@
       "is_brand": true
     },
     "倩碧黄油": {
-      "typical_price": 119.59,
+      "typical_price": 109.51,
       "unit": "套",
-      "seen_days": 5,
-      "last_seen": "2026-12-30",
+      "seen_days": 6,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "森马羽绒服": {
-      "typical_price": 156.52,
+      "typical_price": 154.56,
       "unit": "件",
-      "seen_days": 12,
-      "last_seen": "2026-12-30",
+      "seen_days": 13,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "雪中飞羽绒服": {
-      "typical_price": 227.41,
+      "typical_price": 236.89,
       "unit": "件",
-      "seen_days": 10,
-      "last_seen": "2026-12-30",
+      "seen_days": 11,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "宝玑米身体冷霜": {
@@ -1542,10 +1542,10 @@
       "is_brand": true
     },
     "云南蓝莓": {
-      "typical_price": 3.43,
+      "typical_price": 3.38,
       "unit": "盒",
-      "seen_days": 11,
-      "last_seen": "2026-12-30",
+      "seen_days": 12,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "洁婷卫生巾": {
@@ -1593,8 +1593,8 @@
     "小天阅读架": {
       "typical_price": 33.0,
       "unit": "个",
-      "seen_days": 10,
-      "last_seen": "2026-12-30",
+      "seen_days": 11,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "思念虾饺皇": {
@@ -1605,10 +1605,10 @@
       "is_brand": true
     },
     "骆驼羽绒服": {
-      "typical_price": 228.55,
+      "typical_price": 225.98,
       "unit": "件",
-      "seen_days": 9,
-      "last_seen": "2026-12-30",
+      "seen_days": 10,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "徕芬电动牙刷": {
@@ -1619,10 +1619,10 @@
       "is_brand": true
     },
     "优衣库": {
-      "typical_price": 241.36,
+      "typical_price": 244.55,
       "unit": "件",
-      "seen_days": 10,
-      "last_seen": "2026-12-30",
+      "seen_days": 11,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "芦丹氏香水": {
@@ -1654,24 +1654,24 @@
       "is_brand": true
     },
     "松下吹风机": {
-      "typical_price": 188.9,
+      "typical_price": 199.13,
       "unit": "台",
-      "seen_days": 11,
-      "last_seen": "2026-12-30",
+      "seen_days": 12,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "维达湿厕纸": {
-      "typical_price": 1.63,
+      "typical_price": 1.62,
       "unit": "包",
-      "seen_days": 11,
-      "last_seen": "2026-12-30",
+      "seen_days": 12,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "鸡蛋": {
-      "typical_price": 0.63,
+      "typical_price": 0.61,
       "unit": "枚",
-      "seen_days": 5,
-      "last_seen": "2026-12-30",
+      "seen_days": 6,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "Keep哑铃": {
@@ -1752,10 +1752,10 @@
       "is_brand": true
     },
     "fila帽子": {
-      "typical_price": 76.0,
+      "typical_price": 87.62,
       "unit": "顶",
-      "seen_days": 4,
-      "last_seen": "2026-12-28",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "阿宽红油拌面": {
@@ -1850,24 +1850,24 @@
       "is_brand": true
     },
     "波司登羽绒服": {
-      "typical_price": 397.1,
+      "typical_price": 379.97,
       "unit": "件",
-      "seen_days": 10,
-      "last_seen": "2026-12-30",
+      "seen_days": 11,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "勃肯鞋": {
-      "typical_price": 37.96,
+      "typical_price": 31.07,
       "unit": "双",
-      "seen_days": 9,
-      "last_seen": "2026-12-30",
+      "seen_days": 10,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "UR服饰": {
       "typical_price": 100.0,
       "unit": "件",
-      "seen_days": 9,
-      "last_seen": "2026-12-30",
+      "seen_days": 10,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "水星家纺羊毛被": {
@@ -1887,29 +1887,29 @@
     "珍享墨鱼爆蛋": {
       "typical_price": 4.67,
       "unit": "斤",
-      "seen_days": 9,
-      "last_seen": "2026-12-30",
+      "seen_days": 10,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "网易严选升降桌": {
       "typical_price": 200.0,
       "unit": "台",
-      "seen_days": 5,
-      "last_seen": "2026-12-26",
+      "seen_days": 6,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "朴西加绒毛拖鞋": {
-      "typical_price": 12.68,
+      "typical_price": 12.78,
       "unit": "双",
-      "seen_days": 10,
-      "last_seen": "2026-12-30",
+      "seen_days": 11,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "每日黑巧": {
       "typical_price": 2.75,
       "unit": "袋",
-      "seen_days": 9,
-      "last_seen": "2026-12-30",
+      "seen_days": 10,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "九阳空气炸锅": {
@@ -1920,17 +1920,17 @@
       "is_brand": true
     },
     "美加净护手霜": {
-      "typical_price": 9.08,
+      "typical_price": 9.06,
       "unit": "罐",
-      "seen_days": 8,
-      "last_seen": "2026-12-30",
+      "seen_days": 9,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "舒适达牙膏": {
-      "typical_price": 11.16,
+      "typical_price": 12.31,
       "unit": "支",
-      "seen_days": 9,
-      "last_seen": "2026-12-30",
+      "seen_days": 10,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "芭克疤痕膏": {
@@ -1948,10 +1948,10 @@
       "is_brand": true
     },
     "lena卷发棒": {
-      "typical_price": 198.89,
+      "typical_price": 202.22,
       "unit": "台",
-      "seen_days": 8,
-      "last_seen": "2026-12-30",
+      "seen_days": 9,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "tt梳": {
@@ -1976,17 +1976,17 @@
       "is_brand": true
     },
     "裸酸奶": {
-      "typical_price": 9.12,
+      "typical_price": 8.18,
       "unit": "kg",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "城一锅羊蝎子": {
       "typical_price": 9.17,
       "unit": "斤",
-      "seen_days": 6,
-      "last_seen": "2026-12-30",
+      "seen_days": 7,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "外星人电解质水": {
@@ -2020,15 +2020,15 @@
     "百草味坚果": {
       "typical_price": 10.15,
       "unit": "箱",
-      "seen_days": 7,
-      "last_seen": "2026-12-30",
+      "seen_days": 8,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "环球雪地靴": {
       "typical_price": 25.0,
       "unit": "双",
-      "seen_days": 7,
-      "last_seen": "2026-12-28",
+      "seen_days": 8,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "水星家纺牛奶绒三件套": {
@@ -2102,10 +2102,10 @@
       "is_brand": true
     },
     "一手1988羽绒马甲": {
-      "typical_price": 135.94,
+      "typical_price": 132.78,
       "unit": "件",
-      "seen_days": 9,
-      "last_seen": "2026-12-30",
+      "seen_days": 10,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "珂润面霜": {
@@ -2116,17 +2116,17 @@
       "is_brand": true
     },
     "雅鹿马甲": {
-      "typical_price": 19.1,
+      "typical_price": 16.84,
       "unit": "件",
-      "seen_days": 9,
-      "last_seen": "2026-12-30",
+      "seen_days": 10,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "西江鲜奶": {
-      "typical_price": 1.62,
+      "typical_price": 1.42,
       "unit": "瓶",
-      "seen_days": 6,
-      "last_seen": "2026-12-30",
+      "seen_days": 7,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "好来黑人牙膏": {
@@ -2165,10 +2165,10 @@
       "is_brand": true
     },
     "霜山雪平锅": {
-      "typical_price": 61.0,
+      "typical_price": 44.8,
       "unit": "个",
-      "seen_days": 1,
-      "last_seen": "2026-12-22",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "佳沃车厘子": {
@@ -2221,24 +2221,24 @@
       "is_brand": true
     },
     "儿童玩具": {
-      "typical_price": 160.2,
-      "unit": "个",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "typical_price": 0.56,
+      "unit": "片",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "沃集鲜年货坚果": {
       "typical_price": 20.0,
       "unit": "份",
-      "seen_days": 8,
-      "last_seen": "2026-12-30",
+      "seen_days": 9,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "炊达人奶锅": {
       "typical_price": 12.0,
       "unit": "个",
-      "seen_days": 6,
-      "last_seen": "2026-12-30",
+      "seen_days": 7,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "云肴南山米线": {
@@ -2256,10 +2256,10 @@
       "is_brand": true
     },
     "豪士面包": {
-      "typical_price": 5.06,
+      "typical_price": 4.54,
       "unit": "箱",
-      "seen_days": 7,
-      "last_seen": "2026-12-30",
+      "seen_days": 8,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "华味亨瓜子": {
@@ -2319,10 +2319,10 @@
       "is_brand": true
     },
     "拉面范泡面": {
-      "typical_price": 3.28,
+      "typical_price": 3.12,
       "unit": "桶",
-      "seen_days": 6,
-      "last_seen": "2026-12-30",
+      "seen_days": 7,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "诺梵巧克力": {
@@ -2333,10 +2333,10 @@
       "is_brand": true
     },
     "保暖衣": {
-      "typical_price": 8.4,
+      "typical_price": 6.64,
       "unit": "套",
-      "seen_days": 10,
-      "last_seen": "2026-12-30",
+      "seen_days": 11,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "芽芽柔湿巾": {
@@ -2347,17 +2347,17 @@
       "is_brand": true
     },
     "科沃斯擦窗宝": {
-      "typical_price": 470.93,
+      "typical_price": 462.55,
       "unit": "台",
-      "seen_days": 5,
-      "last_seen": "2026-12-30",
+      "seen_days": 6,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "颐莲喷雾": {
-      "typical_price": 13.62,
+      "typical_price": 13.13,
       "unit": "瓶",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "伊利纯牛奶": {
@@ -2410,17 +2410,17 @@
       "is_brand": true
     },
     "茶花收纳箱": {
-      "typical_price": 21.9,
+      "typical_price": 16.23,
       "unit": "个",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "家电": {
-      "typical_price": 1093.0,
+      "typical_price": 2324.2,
       "unit": "台",
-      "seen_days": 1,
-      "last_seen": "2026-12-29",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "厨房置物架": {
@@ -2433,8 +2433,8 @@
     "莎布蕾": {
       "typical_price": 8.67,
       "unit": "盒",
-      "seen_days": 2,
-      "last_seen": "2026-12-25",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "雪吻巧克力": {
@@ -2482,15 +2482,15 @@
     "汇乐工具车": {
       "typical_price": 42.0,
       "unit": "个",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "竹燕青咸鸭蛋": {
-      "typical_price": 0.7,
+      "typical_price": 0.73,
       "unit": "枚",
-      "seen_days": 6,
-      "last_seen": "2026-12-30",
+      "seen_days": 7,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "炊大皇平底不粘炒锅": {
@@ -2524,8 +2524,8 @@
     "LILYBYRED腮红": {
       "typical_price": 18.5,
       "unit": "个",
-      "seen_days": 6,
-      "last_seen": "2026-12-30",
+      "seen_days": 7,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "爱敬气垫": {
@@ -2566,8 +2566,8 @@
     "明治巧克力": {
       "typical_price": 2.67,
       "unit": "盒",
-      "seen_days": 7,
-      "last_seen": "2026-12-30",
+      "seen_days": 8,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "豆本豆豆奶": {
@@ -2657,8 +2657,8 @@
     "伊风蓬蓬粉": {
       "typical_price": 10.0,
       "unit": "瓶",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "懒角落过滤网": {
@@ -2746,38 +2746,38 @@
       "is_brand": true
     },
     "汽车用品": {
-      "typical_price": 5.0,
-      "unit": "份",
+      "typical_price": 100.0,
+      "unit": "个",
       "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "金龙鱼花生油": {
       "typical_price": 79.0,
       "unit": "桶",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "海底捞": {
-      "typical_price": 23.78,
+      "typical_price": 23.85,
       "unit": "份",
-      "seen_days": 6,
-      "last_seen": "2026-12-30",
+      "seen_days": 7,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "牛肉": {
-      "typical_price": 14.59,
+      "typical_price": 14.51,
       "unit": "斤",
-      "seen_days": 10,
-      "last_seen": "2026-12-30",
+      "seen_days": 12,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "彩虹暖水袋": {
       "typical_price": 16.0,
       "unit": "个",
-      "seen_days": 6,
-      "last_seen": "2026-12-30",
+      "seen_days": 7,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "温碧泉洗发水": {
@@ -2788,10 +2788,10 @@
       "is_brand": true
     },
     "拍立得相纸": {
-      "typical_price": 4.39,
+      "typical_price": 4.36,
       "unit": "张",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "娇兰复原蜜": {
@@ -2811,8 +2811,8 @@
     "海绵谷": {
       "typical_price": 1.3,
       "unit": "个",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "swans泳衣": {
@@ -2825,15 +2825,15 @@
     "童年无限磁力片": {
       "typical_price": 0.25,
       "unit": "片",
-      "seen_days": 6,
-      "last_seen": "2026-12-30",
+      "seen_days": 7,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "弥鹿磁力片": {
       "typical_price": 0.88,
       "unit": "片",
-      "seen_days": 6,
-      "last_seen": "2026-12-30",
+      "seen_days": 7,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "一手羽绒服": {
@@ -2893,17 +2893,17 @@
       "is_brand": true
     },
     "知乎会员": {
-      "typical_price": 2.23,
+      "typical_price": 2.34,
       "unit": "月",
-      "seen_days": 5,
-      "last_seen": "2026-12-30",
+      "seen_days": 6,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "自由点安睡裤": {
       "typical_price": 0.14,
       "unit": "条",
-      "seen_days": 6,
-      "last_seen": "2026-12-30",
+      "seen_days": 7,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "YOMOBA猫窝": {
@@ -2937,8 +2937,8 @@
     "一鸣饭团": {
       "typical_price": 1.64,
       "unit": "个",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "科里芙羽绒服": {
@@ -2951,8 +2951,8 @@
     "觅凹猫砂盆": {
       "typical_price": 117.0,
       "unit": "套",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "橘朵修容盘": {
@@ -2984,10 +2984,10 @@
       "is_brand": true
     },
     "骆驼运动鞋": {
-      "typical_price": 110.65,
+      "typical_price": 92.45,
       "unit": "双",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "百家好世平板拖把": {
@@ -3021,8 +3021,8 @@
     "meoof猫砂盆": {
       "typical_price": 117.0,
       "unit": "套",
-      "seen_days": 5,
-      "last_seen": "2026-12-30",
+      "seen_days": 6,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "真零酸奶": {
@@ -3033,17 +3033,17 @@
       "is_brand": true
     },
     "播羊毛衫": {
-      "typical_price": 187.71,
+      "typical_price": 185.4,
       "unit": "件",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "一手芭妮裤": {
       "typical_price": 50.0,
       "unit": "条",
-      "seen_days": 6,
-      "last_seen": "2026-12-30",
+      "seen_days": 7,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "摩洛哥护发精油": {
@@ -3068,10 +3068,10 @@
       "is_brand": true
     },
     "亚玲佤味鸡爪": {
-      "typical_price": 14.15,
+      "typical_price": 14.4,
       "unit": "斤",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "挪客云界自立速开天幕": {
@@ -3084,8 +3084,8 @@
     "安佳黄油": {
       "typical_price": 0.06,
       "unit": "g",
-      "seen_days": 6,
-      "last_seen": "2026-12-30",
+      "seen_days": 7,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "卞卡遮瑕": {
@@ -3133,8 +3133,8 @@
     "超能泡洗粉": {
       "typical_price": 1.67,
       "unit": "斤",
-      "seen_days": 5,
-      "last_seen": "2026-12-30",
+      "seen_days": 6,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "瑞士莲巧克力": {
@@ -3154,22 +3154,22 @@
     "regenerate漱口水": {
       "typical_price": 5.0,
       "unit": "瓶",
-      "seen_days": 5,
-      "last_seen": "2026-12-30",
+      "seen_days": 6,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "晶杰饮料": {
       "typical_price": 0.75,
       "unit": "瓶",
-      "seen_days": 5,
-      "last_seen": "2026-12-30",
+      "seen_days": 6,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "五常大米": {
-      "typical_price": 2.15,
+      "typical_price": 2.12,
       "unit": "斤",
-      "seen_days": 6,
-      "last_seen": "2026-12-30",
+      "seen_days": 8,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "多邻国": {
@@ -3392,8 +3392,8 @@
     "澳宝肥牛": {
       "typical_price": 10.0,
       "unit": "份",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "傲滴护理液": {
@@ -3434,22 +3434,22 @@
     "ohsunny针织帽": {
       "typical_price": 18.7,
       "unit": "件",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "巧克力布朗尼脆片": {
       "typical_price": 15.0,
       "unit": "盒",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "公牛插排": {
-      "typical_price": 10.8,
+      "typical_price": 9.36,
       "unit": "个",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "五谷磨房五黑粉": {
@@ -3474,24 +3474,24 @@
       "is_brand": true
     },
     "朴西勃肯鞋": {
-      "typical_price": 11.35,
+      "typical_price": 11.09,
       "unit": "双",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "一手羽绒马甲": {
-      "typical_price": 120.66,
+      "typical_price": 125.56,
       "unit": "件",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "齐函杨佳烤肉": {
       "typical_price": 35.0,
       "unit": "份",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "羽绒服": {
@@ -3509,17 +3509,17 @@
       "is_brand": true
     },
     "新疆棉袜子": {
-      "typical_price": 0.17,
+      "typical_price": 0.24,
       "unit": "双",
-      "seen_days": 2,
-      "last_seen": "2026-12-28",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "飞利浦电动牙刷": {
-      "typical_price": 296.3,
+      "typical_price": 294.41,
       "unit": "支",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "海蒂的花园朱顶红": {
@@ -3537,10 +3537,10 @@
       "is_brand": true
     },
     "京鲜生冰糖橙": {
-      "typical_price": 2.77,
+      "typical_price": 4.64,
       "unit": "斤",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "爱舒柔厨房湿巾": {
@@ -3551,10 +3551,10 @@
       "is_brand": true
     },
     "三诺动态血糖仪": {
-      "typical_price": 13.83,
+      "typical_price": 16.58,
       "unit": "个",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "川崎小猪佩奇联名羽毛球拍": {
@@ -3588,8 +3588,8 @@
     "榴芒一刻榴莲千层": {
       "typical_price": 30.0,
       "unit": "个",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "庄品健香米": {
@@ -3616,8 +3616,8 @@
     "话梅软糖": {
       "typical_price": 1.64,
       "unit": "包",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "地狱厨房流心罐": {
@@ -3658,8 +3658,8 @@
     "安井火锅食材": {
       "typical_price": 20.0,
       "unit": "份",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "安耐晒": {
@@ -3672,8 +3672,8 @@
     "佳沃榴莲": {
       "typical_price": 9.0,
       "unit": "斤",
-      "seen_days": 4,
-      "last_seen": "2026-12-30",
+      "seen_days": 5,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "丹碧丝棉条": {
@@ -3735,8 +3735,8 @@
     "允可电睫毛夹": {
       "typical_price": 36.0,
       "unit": "个",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "桃又野唇线笔": {
@@ -3756,22 +3756,22 @@
     "小天手机支架": {
       "typical_price": 19.0,
       "unit": "个",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "思念汤圆": {
-      "typical_price": 4.01,
+      "typical_price": 3.55,
       "unit": "袋",
-      "seen_days": 2,
-      "last_seen": "2026-12-29",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "朴西毛拖鞋": {
-      "typical_price": 10.86,
+      "typical_price": 10.24,
       "unit": "双",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "立白洗衣凝珠": {
@@ -3784,8 +3784,8 @@
     "金枕榴莲": {
       "typical_price": 10.41,
       "unit": "斤",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "拉夫劳伦香水": {
@@ -3798,8 +3798,8 @@
     "双色遮瑕盘": {
       "typical_price": 1.0,
       "unit": "盘",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "ukiss眼线胶笔": {
@@ -3810,10 +3810,10 @@
       "is_brand": true
     },
     "Cif晶杰百洁乳": {
-      "typical_price": 2.37,
+      "typical_price": 1.71,
       "unit": "瓶",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "顺庆银楼银手镯": {
@@ -3875,8 +3875,8 @@
     "润怡玻璃酸钠滴眼液": {
       "typical_price": 0.24,
       "unit": "支",
-      "seen_days": 3,
-      "last_seen": "2026-12-30",
+      "seen_days": 4,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "博皓电动牙刷": {
@@ -3952,8 +3952,8 @@
     "小李子菲力罐头": {
       "typical_price": 6.0,
       "unit": "个",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "大凉山草莓": {
@@ -3973,8 +3973,8 @@
     "旺旺大礼包": {
       "typical_price": 45.0,
       "unit": "个",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "刺猬阿甘锅巴": {
@@ -3987,29 +3987,29 @@
     "amiro化妆镜": {
       "typical_price": 136.0,
       "unit": "台",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "拉舍尔毛毯": {
       "typical_price": 13.0,
       "unit": "条",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "珐琅锅": {
       "typical_price": 28.0,
       "unit": "个",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "洁柔抽纸": {
-      "typical_price": 1.06,
+      "typical_price": 0.93,
       "unit": "包",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "牛上脑": {
@@ -4022,22 +4022,22 @@
     "公牛充电宝": {
       "typical_price": 6.0,
       "unit": "个",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "ownat猫粮": {
-      "typical_price": 46.15,
+      "typical_price": 47.41,
       "unit": "kg",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "Spotify": {
       "typical_price": 13.0,
       "unit": "月",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "霍曼猫咪饮水机": {
@@ -4048,10 +4048,10 @@
       "is_brand": true
     },
     "天润鲜奶": {
-      "typical_price": 2.04,
+      "typical_price": 2.0,
       "unit": "瓶",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "十月稻田小米": {
@@ -4062,17 +4062,17 @@
       "is_brand": true
     },
     "OWNAT猫粮": {
-      "typical_price": 48.17,
+      "typical_price": 49.22,
       "unit": "kg",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "香飘飘奶茶": {
       "typical_price": 2.2,
       "unit": "杯",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "虎猫鼠标": {
@@ -4134,8 +4134,8 @@
     "牛腩": {
       "typical_price": 10.8,
       "unit": "斤",
-      "seen_days": 2,
-      "last_seen": "2026-12-30",
+      "seen_days": 3,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "Ropo润唇膏": {
@@ -4174,157 +4174,157 @@
       "is_brand": true
     },
     "厨房用具": {
-      "typical_price": 35.29,
+      "typical_price": 34.2,
       "unit": "个",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "休閑零食": {
       "typical_price": 0.43,
       "unit": "支",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": false
     },
     "置物架": {
       "typical_price": 15.0,
       "unit": "个",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "落地式衣架": {
       "typical_price": 3.0,
       "unit": "个",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "磁吸春联": {
       "typical_price": 0.75,
       "unit": "副",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "H5染发膏": {
       "typical_price": 6.5,
       "unit": "瓶",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "亚朵深睡枕": {
       "typical_price": 336.0,
       "unit": "个",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "张一元茉莉花茶": {
       "typical_price": 35.0,
       "unit": "罐",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "农业银行": {
       "typical_price": 15.8,
       "unit": "份",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "张飞牛肉": {
       "typical_price": 31.67,
       "unit": "kg",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "十九叔双耳铁锅": {
       "typical_price": 6.0,
       "unit": "个",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "lelabo香水": {
       "typical_price": 18.28,
       "unit": "ml",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "森宝挂抽": {
       "typical_price": 0.94,
       "unit": "包",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "拉舍尔被子": {
       "typical_price": 15.0,
       "unit": "床",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "维达手帕纸": {
       "typical_price": 0.16,
       "unit": "包",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "Aritzia羽绒服": {
       "typical_price": 1350.0,
       "unit": "件",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "苹果iCloud": {
       "typical_price": 20.0,
       "unit": "个",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "可孚理疗仪": {
       "typical_price": 57.0,
       "unit": "台",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "酣畅齐齐哈尔烤肉": {
       "typical_price": 10.0,
       "unit": "包",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "乐扣乐扣饭盒": {
       "typical_price": 28.0,
       "unit": "个",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "正大鸡胸肉": {
       "typical_price": 5.2,
       "unit": "斤",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "安克充电宝": {
       "typical_price": 81.0,
       "unit": "个",
-      "seen_days": 1,
-      "last_seen": "2026-12-30",
+      "seen_days": 2,
+      "last_seen": "2026-12-31",
       "is_brand": true
     },
     "奥克斯电饭煲": {
@@ -4346,6 +4346,132 @@
       "unit": "瓶",
       "seen_days": 1,
       "last_seen": "2026-12-30",
+      "is_brand": true
+    },
+    "福鼎肉片": {
+      "typical_price": 15.0,
+      "unit": "份",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "clio气垫": {
+      "typical_price": 20.0,
+      "unit": "个",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "良品铺子年货礼盒": {
+      "typical_price": 26.0,
+      "unit": "盒",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "煌上煌酱板鸭": {
+      "typical_price": 7.79,
+      "unit": "件",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "贝因美氨基酸洗面奶": {
+      "typical_price": 8.61,
+      "unit": "件",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "力诚儿童即食鳕鱼肠": {
+      "typical_price": 0.44,
+      "unit": "支",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "力诚加钙蟹柳": {
+      "typical_price": 0.43,
+      "unit": "支",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "恒洁马桶": {
+      "typical_price": 368.76,
+      "unit": "台",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "京鲜生水果组合": {
+      "typical_price": 229.9,
+      "unit": "组",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "心相印湿厕纸": {
+      "typical_price": 2.6,
+      "unit": "包",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "恭王府文创香膏": {
+      "typical_price": 25.0,
+      "unit": "盒",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "德芙黑巧克力": {
+      "typical_price": 19.6,
+      "unit": "碗",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "薇诺娜润唇膏": {
+      "typical_price": 16.9,
+      "unit": "支",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "回力围脖": {
+      "typical_price": 9.9,
+      "unit": "个",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "猫抓地毯": {
+      "typical_price": 14.0,
+      "unit": "块",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "妙洁静电除尘掸": {
+      "typical_price": 16.0,
+      "unit": "套",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "倩碧紫胖子卸妆膏": {
+      "typical_price": 188.0,
+      "unit": "245ml",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
+      "is_brand": true
+    },
+    "keep云朵健身包": {
+      "typical_price": 28.0,
+      "unit": "个",
+      "seen_days": 1,
+      "last_seen": "2026-12-31",
       "is_brand": true
     }
   },
@@ -19269,32 +19395,6 @@
         }
       ]
     },
-    "福鼎肉片": {
-      "unit": "份",
-      "records": [
-        {
-          "date": "2026-12-29",
-          "price": 15.0
-        },
-        {
-          "date": "2026-12-30",
-          "price": 15.0
-        }
-      ]
-    },
-    "良品铺子年货礼盒": {
-      "unit": "盒",
-      "records": [
-        {
-          "date": "2026-12-29",
-          "price": 26.0
-        },
-        {
-          "date": "2026-12-30",
-          "price": 26.0
-        }
-      ]
-    },
     "佳农玉米": {
       "unit": "根",
       "records": [
@@ -19305,45 +19405,6 @@
         {
           "date": "2026-12-30",
           "price": 2.0
-        }
-      ]
-    },
-    "猫抓地毯": {
-      "unit": "块",
-      "records": [
-        {
-          "date": "2026-12-29",
-          "price": 14.0
-        },
-        {
-          "date": "2026-12-30",
-          "price": 14.0
-        }
-      ]
-    },
-    "倩碧紫胖子卸妆膏": {
-      "unit": "245ml",
-      "records": [
-        {
-          "date": "2026-12-29",
-          "price": 188.0
-        },
-        {
-          "date": "2026-12-30",
-          "price": 188.0
-        }
-      ]
-    },
-    "clio气垫": {
-      "unit": "个",
-      "records": [
-        {
-          "date": "2026-12-29",
-          "price": 20.0
-        },
-        {
-          "date": "2026-12-30",
-          "price": 20.0
         }
       ]
     },
@@ -19435,19 +19496,6 @@
         {
           "date": "2026-12-30",
           "price": 0.46
-        }
-      ]
-    },
-    "keep云朵健身包": {
-      "unit": "个",
-      "records": [
-        {
-          "date": "2026-12-29",
-          "price": 28.0
-        },
-        {
-          "date": "2026-12-30",
-          "price": 28.0
         }
       ]
     },
@@ -19684,19 +19732,6 @@
         }
       ]
     },
-    "妙洁静电除尘掸": {
-      "unit": "套",
-      "records": [
-        {
-          "date": "2026-12-29",
-          "price": 16.0
-        },
-        {
-          "date": "2026-12-30",
-          "price": 16.0
-        }
-      ]
-    },
     "1号会员店": {
       "unit": "100g",
       "records": [
@@ -19802,6 +19837,10 @@
         {
           "date": "2026-12-30",
           "price": 7.5
+        },
+        {
+          "date": "2026-12-31",
+          "price": 7.5
         }
       ]
     },
@@ -19810,6 +19849,10 @@
       "records": [
         {
           "date": "2026-12-30",
+          "price": 11.0
+        },
+        {
+          "date": "2026-12-31",
           "price": 11.0
         }
       ]
@@ -19820,6 +19863,10 @@
         {
           "date": "2026-12-30",
           "price": 4.0
+        },
+        {
+          "date": "2026-12-31",
+          "price": 4.0
         }
       ]
     },
@@ -19828,6 +19875,10 @@
       "records": [
         {
           "date": "2026-12-30",
+          "price": 15.0
+        },
+        {
+          "date": "2026-12-31",
           "price": 15.0
         }
       ]
@@ -19838,6 +19889,10 @@
         {
           "date": "2026-12-30",
           "price": 12.6
+        },
+        {
+          "date": "2026-12-31",
+          "price": 12.6
         }
       ]
     },
@@ -19846,6 +19901,10 @@
       "records": [
         {
           "date": "2026-12-30",
+          "price": 20.0
+        },
+        {
+          "date": "2026-12-31",
           "price": 20.0
         }
       ]
@@ -19856,6 +19915,10 @@
         {
           "date": "2026-12-30",
           "price": 100.0
+        },
+        {
+          "date": "2026-12-31",
+          "price": 100.0
         }
       ]
     },
@@ -19864,6 +19927,10 @@
       "records": [
         {
           "date": "2026-12-30",
+          "price": 1.25
+        },
+        {
+          "date": "2026-12-31",
           "price": 1.25
         }
       ]
@@ -19874,6 +19941,10 @@
         {
           "date": "2026-12-30",
           "price": 269.0
+        },
+        {
+          "date": "2026-12-31",
+          "price": 269.0
         }
       ]
     },
@@ -19882,6 +19953,10 @@
       "records": [
         {
           "date": "2026-12-30",
+          "price": 10.0
+        },
+        {
+          "date": "2026-12-31",
           "price": 10.0
         }
       ]
@@ -19892,6 +19967,10 @@
         {
           "date": "2026-12-30",
           "price": 7.0
+        },
+        {
+          "date": "2026-12-31",
+          "price": 7.0
         }
       ]
     },
@@ -19900,6 +19979,10 @@
       "records": [
         {
           "date": "2026-12-30",
+          "price": 13.0
+        },
+        {
+          "date": "2026-12-31",
           "price": 13.0
         }
       ]
@@ -19910,6 +19993,10 @@
         {
           "date": "2026-12-30",
           "price": 7.0
+        },
+        {
+          "date": "2026-12-31",
+          "price": 7.0
         }
       ]
     },
@@ -19918,6 +20005,10 @@
       "records": [
         {
           "date": "2026-12-30",
+          "price": 14.44
+        },
+        {
+          "date": "2026-12-31",
           "price": 14.44
         }
       ]
@@ -19928,6 +20019,10 @@
         {
           "date": "2026-12-30",
           "price": 3.0
+        },
+        {
+          "date": "2026-12-31",
+          "price": 3.0
         }
       ]
     },
@@ -19936,6 +20031,10 @@
       "records": [
         {
           "date": "2026-12-30",
+          "price": 1.59
+        },
+        {
+          "date": "2026-12-31",
           "price": 1.59
         }
       ]
@@ -19946,6 +20045,10 @@
         {
           "date": "2026-12-30",
           "price": 4.0
+        },
+        {
+          "date": "2026-12-31",
+          "price": 4.0
         }
       ]
     },
@@ -19955,51 +20058,10 @@
         {
           "date": "2026-12-30",
           "price": 4.8
-        }
-      ]
-    },
-    "煌上煌酱板鸭": {
-      "unit": "件",
-      "records": [
+        },
         {
-          "date": "2026-12-30",
-          "price": 7.79
-        }
-      ]
-    },
-    "贝因美氨基酸洗面奶": {
-      "unit": "件",
-      "records": [
-        {
-          "date": "2026-12-30",
-          "price": 8.61
-        }
-      ]
-    },
-    "力诚儿童即食鳕鱼肠": {
-      "unit": "支",
-      "records": [
-        {
-          "date": "2026-12-30",
-          "price": 0.44
-        }
-      ]
-    },
-    "力诚加钙蟹柳": {
-      "unit": "支",
-      "records": [
-        {
-          "date": "2026-12-30",
-          "price": 0.43
-        }
-      ]
-    },
-    "恒洁马桶": {
-      "unit": "台",
-      "records": [
-        {
-          "date": "2026-12-30",
-          "price": 368.76
+          "date": "2026-12-31",
+          "price": 4.8
         }
       ]
     },
@@ -20008,6 +20070,10 @@
       "records": [
         {
           "date": "2026-12-30",
+          "price": 30.0
+        },
+        {
+          "date": "2026-12-31",
           "price": 30.0
         }
       ]
@@ -20018,6 +20084,10 @@
         {
           "date": "2026-12-30",
           "price": 0.33
+        },
+        {
+          "date": "2026-12-31",
+          "price": 0.33
         }
       ]
     },
@@ -20026,6 +20096,10 @@
       "records": [
         {
           "date": "2026-12-30",
+          "price": 84.0
+        },
+        {
+          "date": "2026-12-31",
           "price": 84.0
         }
       ]
@@ -20036,6 +20110,10 @@
         {
           "date": "2026-12-30",
           "price": 16.12
+        },
+        {
+          "date": "2026-12-31",
+          "price": 16.12
         }
       ]
     },
@@ -20044,6 +20122,10 @@
       "records": [
         {
           "date": "2026-12-30",
+          "price": 0.1
+        },
+        {
+          "date": "2026-12-31",
           "price": 0.1
         }
       ]
@@ -20054,6 +20136,10 @@
         {
           "date": "2026-12-30",
           "price": 2.0
+        },
+        {
+          "date": "2026-12-31",
+          "price": 2.0
         }
       ]
     },
@@ -20063,6 +20149,127 @@
         {
           "date": "2026-12-30",
           "price": 57.85
+        },
+        {
+          "date": "2026-12-31",
+          "price": 57.85
+        }
+      ]
+    },
+    "齐云山南酸枣糕": {
+      "unit": "100g",
+      "records": [
+        {
+          "date": "2026-12-31",
+          "price": 1.51
+        }
+      ]
+    },
+    "松下洗碗机": {
+      "unit": "台",
+      "records": [
+        {
+          "date": "2026-12-31",
+          "price": 1344.0
+        }
+      ]
+    },
+    "船歌鲅鱼水饺": {
+      "unit": "份",
+      "records": [
+        {
+          "date": "2026-12-31",
+          "price": 27.0
+        }
+      ]
+    },
+    "海豚爸比益生菌安睡裤": {
+      "unit": "条",
+      "records": [
+        {
+          "date": "2026-12-31",
+          "price": 0.17
+        }
+      ]
+    },
+    "蕉下随行斜挎软包": {
+      "unit": "个",
+      "records": [
+        {
+          "date": "2026-12-31",
+          "price": 64.0
+        }
+      ]
+    },
+    "厚切吐司": {
+      "unit": "包",
+      "records": [
+        {
+          "date": "2026-12-31",
+          "price": 0.08
+        }
+      ]
+    },
+    "小乌梅洗烘套装": {
+      "unit": "台",
+      "records": [
+        {
+          "date": "2026-12-31",
+          "price": 5197.0
+        }
+      ]
+    },
+    "美的电饭煲": {
+      "unit": "台",
+      "records": [
+        {
+          "date": "2026-12-31",
+          "price": 83.14
+        }
+      ]
+    },
+    "安野屋冷霜": {
+      "unit": "罐",
+      "records": [
+        {
+          "date": "2026-12-31",
+          "price": 17.61
+        }
+      ]
+    },
+    "椰谷鲜椰汁": {
+      "unit": "瓶",
+      "records": [
+        {
+          "date": "2026-12-31",
+          "price": 2.39
+        }
+      ]
+    },
+    "醒图": {
+      "unit": "年",
+      "records": [
+        {
+          "date": "2026-12-31",
+          "price": 65.0
+        }
+      ]
+    },
+    "UD衰败城市眼影": {
+      "unit": "个",
+      "records": [
+        {
+          "date": "2026-12-31",
+          "price": 75.0
+        }
+      ]
+    },
+    "HABA美容油": {
+      "unit": "ml",
+      "records": [
+        {
+          "date": "2026-12-31",
+          "price": 1.69
         }
       ]
     }
